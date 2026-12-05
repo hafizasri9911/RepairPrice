@@ -370,6 +370,30 @@
   }
   .auth-input:focus { border-color: var(--accent); }
   .auth-err { color: var(--danger); font-size: .8rem; font-weight: 700; min-height: 18px; margin: 8px 0; }
+  .btn-upload { background: rgba(16,185,129,.22); border-color: rgba(52,211,153,.5); color: #a7f3d0; }
+  .btn-upload:hover { background: rgba(16,185,129,.36); }
+  .btn-save-live {
+    width: 100%; margin-top: 6px; padding: 7px 8px; border-radius: 7px; border: none;
+    background: var(--green); color: #fff; font-size: .78rem; font-weight: 700; cursor: pointer;
+  }
+  .btn-save-live:hover { filter: brightness(1.06); }
+  .btn-save-live:disabled { opacity: .6; cursor: not-allowed; }
+  .upload-modal { max-width: 520px; }
+  .dropzone {
+    margin-top: 12px; border: 2px dashed var(--border); border-radius: 12px;
+    padding: 22px 16px; text-align: center; background: var(--surface-2);
+    cursor: pointer; transition: border-color .15s, background .15s;
+  }
+  .dropzone:hover, .dropzone.dragover { border-color: var(--accent); background: var(--accent-soft); }
+  .dropzone-title { font-size: .92rem; font-weight: 800; margin: 0 0 4px; }
+  .dropzone-sub { font-size: .77rem; color: var(--muted); margin: 0; }
+  .upload-formula-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .upload-summary {
+    margin-top: 12px; padding: 11px 13px; border-radius: 10px;
+    background: var(--green-soft); border: 1px solid rgba(5,150,105,.25); font-size: .8rem; line-height: 1.5;
+  }
+  .upload-summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; margin-top: 6px; }
+  .upload-progress { margin-top: 10px; font-size: .8rem; font-weight: 700; color: var(--accent); min-height: 18px; }
 
   .toast {
     position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
@@ -410,6 +434,7 @@
           </div>
           <div class="pop-preview" id="formulaPreview">Cost × 2 + RM 30</div>
           <button class="btn-reset-sm" id="resetPriceBtn">Reset Default (×2 + RM30)</button>
+          <button class="btn-save-live" id="saveFormulaLiveBtn">Save Formula to Live Site</button>
         </div>
       </div>
 
@@ -418,6 +443,7 @@
         <button class="mode-opt active-cust" id="modeCustBtn">Customer</button>
       </div>
 
+      <button class="btn-hdr btn-upload hidden" id="uploadXlsxBtn" title="Upload MARS .xlsx price list">&#8593; Upload .xlsx</button>
       <button class="btn-hdr hidden" id="helplineBtn">Helpline</button>
       <button class="btn-hdr" id="themeBtn" title="Toggle Theme">&#9790;</button>
       <button class="btn-hdr btn-cart-hdr" id="cartFab">Quote <span class="cart-badge" id="cartCount">0</span></button>
@@ -519,9 +545,66 @@
   </div>
 </div>
 
+<div class="modal-backdrop" id="uploadModal">
+  <div class="modal upload-modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h3 style="margin:0;">&#8593; Upload MARS Price List (.xlsx)</h3>
+      <button id="uploadCloseX" style="background:none;border:none;font-size:1.3rem;cursor:pointer;color:var(--text);">&times;</button>
+    </div>
+    <p style="font-size:.8rem;color:var(--muted);margin:6px 0 0;">
+      Drop a MARS <code>.xlsx</code> file directly from your Mac, iPad, or phone. Selling prices are published to public visitors while wholesale costs &amp; helplines stay locked in Shop Admin storage.
+    </p>
+
+    <div class="dropzone" id="uploadDropzone">
+      <input id="xlsxFileInput" type="file" accept=".xlsx,.xls" class="hidden">
+      <p class="dropzone-title" id="dropzoneTitle">Click to choose or drag &amp; drop a .xlsx file</p>
+      <p class="dropzone-sub" id="dropzoneSub">Runs locally in your browser — nothing leaves until you click Publish.</p>
+    </div>
+
+    <div class="upload-formula-grid">
+      <label class="auth-field" style="margin-top:0;">Part Markup (&times;)
+        <input id="uploadMarkupInput" class="auth-input" type="number" step="0.1" min="0" value="2">
+      </label>
+      <label class="auth-field" style="margin-top:0;">Service Fee (RM)
+        <input id="uploadServiceInput" class="auth-input" type="number" step="5" min="0" value="30">
+      </label>
+    </div>
+
+    <div id="uploadPreviewBox" class="upload-summary hidden"></div>
+    <div id="uploadProgress" class="upload-progress"></div>
+    <div id="uploadError" class="auth-err"></div>
+
+    <div style="display:flex;gap:8px;justify-content:flex-end;">
+      <button class="btn-reset-sm" id="uploadCancelBtn" style="width:auto;padding:8px 14px;">Cancel</button>
+      <button class="btn-primary" id="publishUploadBtn" style="padding:8px 18px;background:#059669;" disabled>Publish to Live Website</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast">Copied!</div>
 
+<script>
+setTimeout(function () {
+  if (window.__MARS_APP_STARTED) return;
+  var isFile = location.protocol === "file:";
+  var st = document.getElementById("statsText");
+  var mc = document.getElementById("mainContent");
+  if (st) st.textContent = "Failed to start app script";
+  if (mc) {
+    mc.innerHTML = '<div class="empty-card">' +
+      '<p style="font-size:1rem;font-weight:800;margin:0 0 8px;color:var(--danger);">App Script Did Not Start</p>' +
+      '<p style="font-size:.84rem;margin:0 0 10px;">' +
+      (isFile
+        ? 'You opened <code>index.html</code> directly from disk (<code>file://</code>). Open your live GitHub Pages URL (<code>https://...</code>) or a local HTTP server instead.'
+        : 'Browser could not load Firebase SDK scripts from <code>gstatic.com</code>. Check your internet connection or disable ad-blockers/shields for this site.') +
+      '</p>' +
+      '<button class="btn-primary" onclick="location.reload()">Reload Page</button></div>';
+  }
+}, 6500);
+</script>
+
 <script type="module">
+window.__MARS_APP_STARTED = true;
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
 import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-analytics.js";
 import {
@@ -532,9 +615,11 @@ import {
   signOut
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
 import {
-  getFirestore,
+  initializeFirestore,
   doc,
-  getDoc
+  getDoc,
+  setDoc,
+  deleteDoc
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -550,7 +635,20 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 try { getAnalytics(app); } catch {}
 const auth = getAuth(app);
-const db = getFirestore(app);
+const db = initializeFirestore(app, {
+  experimentalAutoDetectLongPolling: true
+});
+
+let _parserModPromise = null;
+async function getParserModule() {
+  if (!_parserModPromise) {
+    _parserModPromise = import("./mars-xlsx-parser.js").catch(() => {
+      _parserModPromise = null;
+      throw new Error("Could not load mars-xlsx-parser.js. Make sure mars-xlsx-parser.js is uploaded next to index.html and opened over https:// (not file://).");
+    });
+  }
+  return _parserModPromise;
+}
 
 const savedPrefs = (() => {
   try { return JSON.parse(localStorage.getItem("mars_pricelist_prefs") || "{}"); }
@@ -569,7 +667,8 @@ const DATA = {
   batteryOrder: [],
   models: [],
   items: [], // [mid, catIdx, subIdx, gbIdx, glIdx, sellPrice, partCode, color, specs, compat, isFrame]
-  shopPrivate: null // { rawBuckets, rawLabels, details: [[cost, warranty, rawGbIdx, rawGlIdx], ...], helplines }
+  chunkCount: 0,
+  shopPrivate: null // { company, rawBuckets, rawLabels, details: [[cost, warranty, rawGbIdx, rawGlIdx], ...], helplines }
 };
 
 let modelItems = [];
@@ -685,6 +784,7 @@ function updateModeAndPricingUI() {
   document.getElementById("pricingBtn").innerHTML = `&#9881; ×${state.markup} + RM${state.service}`;
   document.getElementById("formulaPreview").textContent = `Cost × ${state.markup} + RM ${state.service}`;
   document.getElementById("pricingWrap").classList.toggle("hidden", state.customerMode);
+  document.getElementById("uploadXlsxBtn").classList.toggle("hidden", state.customerMode);
   document.getElementById("helplineBtn").classList.toggle("hidden", state.customerMode);
 
   const shopBtn = document.getElementById("modeShopBtn");
@@ -770,6 +870,26 @@ function populateCatalogControls() {
   });
 }
 
+function withTimeout(promise, ms, label) {
+  return Promise.race([
+    promise,
+    new Promise((_, reject) =>
+      setTimeout(() => reject(new Error(`Timed out after ${Math.round(ms / 1000)}s while ${label}. Check internet/VPN/ad-blocker or Firebase settings.`)), ms)
+    )
+  ]);
+}
+
+function setLoadingStatus(shortText, detailText) {
+  document.getElementById("statsText").textContent = shortText;
+  const mc = document.getElementById("mainContent");
+  if (!DATA.loaded && mc) {
+    mc.innerHTML = `<div class="empty-card">
+      <p style="font-size:1rem;font-weight:700;margin:0 0 6px;">${escHtml(shortText)}</p>
+      <p style="font-size:.83rem;margin:0;">${escHtml(detailText)}</p>
+    </div>`;
+  }
+}
+
 async function ensureAnonymousOrCurrentAuth() {
   if (auth.currentUser) return auth.currentUser;
   return new Promise((resolve, reject) => {
@@ -790,8 +910,15 @@ async function ensureAnonymousOrCurrentAuth() {
 }
 
 async function loadPublicCatalog() {
-  await ensureAnonymousOrCurrentAuth();
-  const metaSnap = await getDoc(doc(db, "public_catalog", "meta"));
+  setLoadingStatus("Signing in securely (1/3)...", "Connecting to Firebase Authentication...");
+  await withTimeout(ensureAnonymousOrCurrentAuth(), 15000, "signing in anonymously");
+
+  setLoadingStatus("Loading catalog index (2/3)...", "Fetching public_catalog/meta from Firestore...");
+  const metaSnap = await withTimeout(
+    getDoc(doc(db, "public_catalog", "meta")),
+    15000,
+    "reading catalog metadata from Firestore"
+  );
   if (!metaSnap.exists()) {
     document.getElementById("statsText").textContent = "Catalog not seeded yet";
     document.getElementById("mainContent").innerHTML = `<div class="empty-card">
@@ -804,8 +931,13 @@ async function loadPublicCatalog() {
 
   const meta = metaSnap.data();
   const chunkCount = meta.chunkCount || 0;
+  setLoadingStatus("Downloading price list (3/3)...", `Fetching ${chunkCount} catalog batches from Firestore...`);
   const chunkRefs = Array.from({ length: chunkCount }, (_, i) => getDoc(doc(db, "public_catalog", `chunk_${i}`)));
-  const chunkSnaps = await Promise.all(chunkRefs);
+  const chunkSnaps = await withTimeout(
+    Promise.all(chunkRefs),
+    20000,
+    "downloading catalog batches from Firestore"
+  );
 
   const items = [];
   for (const snap of chunkSnaps) {
@@ -829,6 +961,7 @@ async function loadPublicCatalog() {
   DATA.batteryOrder = meta.batteryOrder || [];
   DATA.models = JSON.parse(meta.modelsJson || "[]");
   DATA.items = items;
+  DATA.chunkCount = chunkCount;
   DATA.loaded = true;
   state.markup = typeof meta.markup === "number" ? meta.markup : 2;
   state.service = typeof meta.serviceFee === "number" ? meta.serviceFee : 30;
@@ -857,9 +990,11 @@ async function loadShopPrivateData() {
   }
 
   DATA.shopPrivate = {
+    company: meta.company || "MARS MOBILE DISTRIBUTION SDN BHD",
     helplines: meta.helplines || [],
     rawBuckets: meta.rawBuckets || [],
     rawLabels: meta.rawLabels || [],
+    chunkCount,
     details
   };
 
@@ -1443,6 +1578,245 @@ function initEventListeners() {
     state.markup = 2; state.service = 30; updateModeAndPricingUI(); render(); renderCart();
   });
 
+  const saveFormulaBtn = document.getElementById("saveFormulaLiveBtn");
+  saveFormulaBtn.addEventListener("click", async () => {
+    if (state.customerMode || !DATA.shopPrivate) {
+      showToast("Unlock Shop mode first");
+      return;
+    }
+    saveFormulaBtn.disabled = true;
+    saveFormulaBtn.textContent = "Saving to Firestore...";
+    try {
+      const { rebuildPublicDocsFromFormula } = await getParserModule();
+      const { publicDocs, privateMeta } = rebuildPublicDocsFromFormula(DATA, state.markup, state.service);
+      const prevMeta = await getDoc(doc(db, "public_catalog", "meta"));
+      const oldChunks = prevMeta.exists() ? (prevMeta.data().chunkCount || 0) : (DATA.chunkCount || 0);
+      const newChunks = publicDocs.meta.chunkCount;
+
+      const tasks = [];
+      for (let i = 0; i < newChunks; i++) {
+        tasks.push(setDoc(doc(db, "public_catalog", `chunk_${i}`), publicDocs[`chunk_${i}`]));
+      }
+      await Promise.all(tasks);
+      await Promise.all([
+        setDoc(doc(db, "public_catalog", "meta"), publicDocs.meta),
+        setDoc(doc(db, "shop_private", "meta"), privateMeta)
+      ]);
+      if (oldChunks > newChunks) {
+        const dels = [];
+        for (let i = newChunks; i < oldChunks; i++) {
+          dels.push(deleteDoc(doc(db, "public_catalog", `chunk_${i}`)));
+        }
+        await Promise.all(dels);
+      }
+
+      for (let i = 0; i < DATA.items.length; i++) {
+        const c = DATA.shopPrivate.details[i][0];
+        DATA.items[i][5] = Math.round((c * state.markup + state.service) * 100) / 100;
+      }
+      DATA.chunkCount = newChunks;
+      pop.classList.remove("open");
+      render();
+      renderCart();
+      showToast(`Live customer prices saved (×${state.markup} + RM${state.service})`);
+    } catch (err) {
+      console.error(err);
+      showToast("Save failed: " + (err?.message || "Check rules/connection"));
+    } finally {
+      saveFormulaBtn.disabled = false;
+      saveFormulaBtn.textContent = "Save Formula to Live Site";
+    }
+  });
+
+  // Shop Admin .xlsx Upload Modal
+  const uploadModal = document.getElementById("uploadModal");
+  const uploadDropzone = document.getElementById("uploadDropzone");
+  const xlsxFileInput = document.getElementById("xlsxFileInput");
+  const uploadMarkupInput = document.getElementById("uploadMarkupInput");
+  const uploadServiceInput = document.getElementById("uploadServiceInput");
+  const uploadPreviewBox = document.getElementById("uploadPreviewBox");
+  const uploadProgress = document.getElementById("uploadProgress");
+  const uploadError = document.getElementById("uploadError");
+  const publishUploadBtn = document.getElementById("publishUploadBtn");
+  let stagedSheetsMap = null;
+  let stagedFileName = "";
+  let stagedParsed = null;
+  let loadedParseMarsWorkbookRows = null;
+
+  function renderUploadPreview() {
+    if (!stagedSheetsMap || !loadedParseMarsWorkbookRows) {
+      uploadPreviewBox.classList.add("hidden");
+      publishUploadBtn.disabled = true;
+      return;
+    }
+    const m = Math.max(0, parseFloat(uploadMarkupInput.value) || 0);
+    const s = Math.max(0, parseFloat(uploadServiceInput.value) || 0);
+    stagedParsed = loadedParseMarsWorkbookRows(stagedSheetsMap, stagedFileName, m, s);
+    const sum = stagedParsed.summary;
+    uploadPreviewBox.innerHTML = `
+      <strong>Ready to publish: ${escHtml(stagedFileName)}</strong>
+      <div class="upload-summary-grid">
+        <div>Date: <strong>${escHtml(sum.effective_date_display)}</strong></div>
+        <div>Formula: <strong>Cost &times; ${sum.markup} + RM ${sum.service_fee}</strong></div>
+        <div>Raw Rows: <strong>${sum.raw_priced_rows.toLocaleString()}</strong></div>
+        <div>Expanded Items: <strong>${sum.expanded_items.toLocaleString()}</strong></div>
+        <div>Models / Brands: <strong>${sum.unique_models.toLocaleString()} / ${sum.unique_brands}</strong></div>
+        <div>Sheets / Chunks: <strong>${sum.parsed_sheets.length} / ${sum.chunk_count}</strong></div>
+      </div>
+    `;
+    uploadPreviewBox.classList.remove("hidden");
+    publishUploadBtn.disabled = false;
+  }
+
+  function openUploadModal() {
+    if (state.customerMode || !DATA.shopPrivate) {
+      showToast("Unlock Shop mode first");
+      return;
+    }
+    stagedSheetsMap = null;
+    stagedFileName = "";
+    stagedParsed = null;
+    xlsxFileInput.value = "";
+    uploadMarkupInput.value = state.markup;
+    uploadServiceInput.value = state.service;
+    document.getElementById("dropzoneTitle").textContent = "Click to choose or drag & drop a .xlsx file";
+    document.getElementById("dropzoneSub").textContent = "Runs locally in your browser — nothing leaves until you click Publish.";
+    uploadPreviewBox.classList.add("hidden");
+    uploadProgress.textContent = "";
+    uploadError.textContent = "";
+    publishUploadBtn.disabled = true;
+    uploadModal.classList.add("open");
+  }
+
+  function closeUploadModal() {
+    if (publishUploadBtn.disabled && uploadProgress.textContent.startsWith("Uploading")) return;
+    uploadModal.classList.remove("open");
+  }
+
+  async function handleXlsxFile(file) {
+    if (!file) return;
+    uploadError.textContent = "";
+    uploadPreviewBox.classList.add("hidden");
+    publishUploadBtn.disabled = true;
+    uploadProgress.textContent = `Loading Excel reader & parsing ${file.name}...`;
+    try {
+      const [XLSX, parserMod, buf] = await Promise.all([
+        import("https://cdn.sheetjs.com/xlsx-0.20.3/package/xlsx.mjs"),
+        getParserModule(),
+        file.arrayBuffer()
+      ]);
+      loadedParseMarsWorkbookRows = parserMod.parseMarsWorkbookRows;
+      const wb = XLSX.read(buf, { type: "array", cellDates: true });
+      const sheetsMap = {};
+      for (const sname of wb.SheetNames) {
+        sheetsMap[sname] = XLSX.utils.sheet_to_json(wb.Sheets[sname], {
+          header: 1,
+          raw: true,
+          defval: null
+        });
+      }
+      stagedSheetsMap = sheetsMap;
+      stagedFileName = file.name;
+      document.getElementById("dropzoneTitle").textContent = file.name;
+      document.getElementById("dropzoneSub").textContent = `${wb.SheetNames.length} sheets loaded (${Math.round(file.size / 1024).toLocaleString()} KB)`;
+      renderUploadPreview();
+      uploadProgress.textContent = "Parsed locally! Review the summary and click Publish.";
+    } catch (err) {
+      console.error(err);
+      stagedSheetsMap = null;
+      stagedParsed = null;
+      uploadProgress.textContent = "";
+      uploadError.textContent = err?.message || "Failed to parse .xlsx file.";
+    }
+  }
+
+  document.getElementById("uploadXlsxBtn").addEventListener("click", openUploadModal);
+  document.getElementById("uploadCloseX").addEventListener("click", closeUploadModal);
+  document.getElementById("uploadCancelBtn").addEventListener("click", closeUploadModal);
+  uploadModal.addEventListener("click", e => { if (e.target.id === "uploadModal") closeUploadModal(); });
+  uploadDropzone.addEventListener("click", () => xlsxFileInput.click());
+  xlsxFileInput.addEventListener("change", e => handleXlsxFile(e.target.files?.[0]));
+  uploadDropzone.addEventListener("dragover", e => { e.preventDefault(); uploadDropzone.classList.add("dragover"); });
+  uploadDropzone.addEventListener("dragleave", () => uploadDropzone.classList.remove("dragover"));
+  uploadDropzone.addEventListener("drop", e => {
+    e.preventDefault();
+    uploadDropzone.classList.remove("dragover");
+    handleXlsxFile(e.dataTransfer?.files?.[0]);
+  });
+  uploadMarkupInput.addEventListener("input", () => {
+    uploadError.textContent = "";
+    try { renderUploadPreview(); } catch (e) { uploadError.textContent = e.message; }
+  });
+  uploadServiceInput.addEventListener("input", () => {
+    uploadError.textContent = "";
+    try { renderUploadPreview(); } catch (e) { uploadError.textContent = e.message; }
+  });
+
+  publishUploadBtn.addEventListener("click", async () => {
+    if (!stagedParsed) return;
+    publishUploadBtn.disabled = true;
+    document.getElementById("uploadCancelBtn").disabled = true;
+    uploadError.textContent = "";
+    const { publicDocs, privateDocs, summary } = stagedParsed;
+    const totalChunks = summary.chunk_count;
+
+    try {
+      uploadProgress.textContent = "Checking existing Firestore chunks...";
+      const [oldPubMeta, oldPrivMeta] = await Promise.all([
+        getDoc(doc(db, "public_catalog", "meta")),
+        getDoc(doc(db, "shop_private", "meta"))
+      ]);
+      const oldPubCount = oldPubMeta.exists() ? (oldPubMeta.data().chunkCount || 0) : (DATA.chunkCount || 0);
+      const oldPrivCount = oldPrivMeta.exists() ? (oldPrivMeta.data().chunkCount || 0) : (DATA.shopPrivate?.chunkCount || 0);
+
+      for (let i = 0; i < totalChunks; i++) {
+        uploadProgress.textContent = `Uploading batch ${i + 1} of ${totalChunks} to Firestore...`;
+        await Promise.all([
+          setDoc(doc(db, "public_catalog", `chunk_${i}`), publicDocs[`chunk_${i}`]),
+          setDoc(doc(db, "shop_private", `chunk_${i}`), privateDocs[`chunk_${i}`])
+        ]);
+      }
+
+      uploadProgress.textContent = "Updating catalog metadata...";
+      await Promise.all([
+        setDoc(doc(db, "public_catalog", "meta"), publicDocs.meta),
+        setDoc(doc(db, "shop_private", "meta"), privateDocs.meta)
+      ]);
+
+      const staleDeletes = [];
+      for (let i = totalChunks; i < oldPubCount; i++) {
+        staleDeletes.push(deleteDoc(doc(db, "public_catalog", `chunk_${i}`)));
+      }
+      for (let i = totalChunks; i < oldPrivCount; i++) {
+        staleDeletes.push(deleteDoc(doc(db, "shop_private", `chunk_${i}`)));
+      }
+      if (staleDeletes.length) {
+        uploadProgress.textContent = "Cleaning up old chunks...";
+        await Promise.all(staleDeletes);
+      }
+
+      uploadProgress.textContent = "Refreshing live view...";
+      await loadPublicCatalog();
+      await loadShopPrivateData();
+      updateModeAndPricingUI();
+      render();
+      renderCart();
+
+      uploadProgress.textContent = "";
+      uploadModal.classList.remove("open");
+      showToast(`Published ${summary.expanded_items.toLocaleString()} items (${summary.effective_date_display})`);
+    } catch (err) {
+      console.error(err);
+      uploadProgress.textContent = "";
+      uploadError.textContent = err?.code === "permission-denied"
+        ? "Permission denied: make sure the updated firestore.rules are published in Firebase Console."
+        : (err?.message || "Failed to publish to Firestore.");
+      publishUploadBtn.disabled = false;
+    } finally {
+      document.getElementById("uploadCancelBtn").disabled = false;
+    }
+  });
+
   // Shop Admin Firebase Auth Modal
   const authModal = document.getElementById("authModal");
   const authEmail = document.getElementById("authEmail");
@@ -1555,6 +1929,7 @@ function initEventListeners() {
     } else if (e.key === "Escape") {
       pop.classList.remove("open");
       closeAuthModal();
+      closeUploadModal();
       document.getElementById("helplineModal").classList.remove("open");
       document.getElementById("cartDrawer").classList.remove("open");
       if (document.activeElement === sInput && sInput.value) cBtn.click();
@@ -1564,15 +1939,31 @@ function initEventListeners() {
   updateModeAndPricingUI();
 }
 
+function startLoadCatalog() {
+  loadPublicCatalog().catch(err => {
+    console.error(err);
+    const code = err?.code || "";
+    let hint = "";
+    if (code.includes("permission-denied")) {
+      hint = "Make sure your latest firestore.rules are published and Anonymous Auth is enabled.";
+    } else if (code.includes("operation-not-allowed")) {
+      hint = "Enable Anonymous sign-in under Firebase Console → Authentication → Sign-in method.";
+    } else {
+      hint = "Check your internet connection, VPN/ad-blocker, or click Retry below.";
+    }
+    document.getElementById("statsText").textContent = "Connection error";
+    document.getElementById("mainContent").innerHTML = `<div class="empty-card">
+      <p style="font-size:1rem;font-weight:800;margin:0 0 8px;color:var(--danger);">Failed to Load Catalog from Firebase</p>
+      <p style="font-size:.84rem;margin:0 0 6px;">${escHtml(err?.message || String(err))}</p>
+      <p style="font-size:.79rem;color:var(--muted);margin:0 0 12px;">${escHtml(hint)}</p>
+      <button class="btn-primary" id="retryLoadBtn">Retry Connection</button>
+    </div>`;
+    document.getElementById("retryLoadBtn")?.addEventListener("click", startLoadCatalog);
+  });
+}
+
 initEventListeners();
-loadPublicCatalog().catch(err => {
-  console.error(err);
-  document.getElementById("statsText").textContent = "Connection error";
-  document.getElementById("mainContent").innerHTML = `<div class="empty-card">
-    <p style="font-size:1rem;font-weight:800;margin:0 0 8px;color:var(--danger);">Failed to Load Catalog from Firebase</p>
-    <p style="font-size:.84rem;margin:0;">${escHtml(err?.message || String(err))}</p>
-  </div>`;
-});
+startLoadCatalog();
 </script>
 </body>
 </html>

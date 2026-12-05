@@ -1,0 +1,116 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// This security rules file assumes the following data structures.
+// All collections are populated exclusively server-side via the
+// Firebase Admin SDK (or Firebase Console for shop_admins). Client
+// writes are strictly denied across the entire database.
+//
+// Collection: public_catalog
+// Document ID: meta | chunk_0..N
+// Access: Readable by any authenticated user (including Anonymous Auth).
+// Fields:
+//   - meta document:
+//     - effectiveDate: string (required, e.g. "2026-11-23")
+//     - effectiveDateDisplay: string (required, e.g. "23 Nov 2026")
+//     - totalChunks: int (required, > 0)
+//     - totalItems: int (required, >= 0)
+//     - updatedAt: timestamp (required)
+//   - chunk_0..N documents:
+//     - chunkIndex: int (required, >= 0)
+//     - items: list<map> (required) - public catalog entries containing ONLY
+//       brand, category, model, partType, and public customer selling price
+//       (NO wholesale supplier costs, NO 1Y supplier warranty flags, NO supplier helplines).
+//
+// Collection: shop_private
+// Document ID: meta | chunk_0..N
+// Access: Readable ONLY by verified Shop Admins (non-anonymous Firebase Auth
+//         user whose UID exists in /shop_admins/{uid}).
+// Fields:
+//   - meta document:
+//     - company: string (required)
+//     - helplines: list<map> (required) - supplier branch names and phone numbers
+//     - totalChunks: int (required, > 0)
+//     - updatedAt: timestamp (required)
+//   - chunk_0..N documents:
+//     - chunkIndex: int (required, >= 0)
+//     - items: list<map> (required) - private shop entries containing wholesale
+//       supplier costs, 1Y supplier warranty flags, and supplier metadata.
+//
+// Collection: shop_admins
+// Document ID: {uid} (Firebase Auth UID of an authorized Shop Admin)
+// Access: A non-anonymous authenticated user may read ONLY their own
+//         membership document (/shop_admins/{request.auth.uid}). Listing or
+//         enumerating other admins is denied. All client writes are denied.
+// Fields:
+//   - email: string (optional, admin email for Console reference)
+//   - role: string (optional, e.g. "admin")
+//   - createdAt: timestamp (optional)
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the request has a valid Firebase Auth context (includes Anonymous Auth)
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if the user is authenticated with a non-anonymous provider (e.g., password, google.com)
+    function isNonAnonymous() {
+      return isAuthenticated()
+        && 'firebase' in request.auth.token
+        && 'sign_in_provider' in request.auth.token.firebase
+        && request.auth.token.firebase.sign_in_provider != 'anonymous';
+    }
+
+    // Check if the authenticated user owns the target document ID
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Verify Shop Admin status via trusted non-anonymous auth + server-managed allowlist
+    function isShopAdmin() {
+      return isNonAnonymous()
+        && exists(/databases/$(database)/documents/shop_admins/$(request.auth.uid));
+    }
+
+    // ===============================================================
+    // Default Deny All
+    // ===============================================================
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // Public customer selling prices catalog (safe for Anonymous Auth & Shop Admins)
+    match /public_catalog/{docId} {
+      allow read: if isAuthenticated();
+      allow write: if false;
+    }
+
+    // Private shop data: wholesale supplier costs, 1Y warranty flags, supplier helplines
+    match /shop_private/{docId} {
+      allow read: if isShopAdmin();
+      allow write: if false;
+    }
+
+    // Admin allowlist: non-anonymous users can check only their own membership; no enumeration or self-promotion
+    match /shop_admins/{uid} {
+      allow read: if isNonAnonymous() && isOwner(uid);
+      allow write: if false;
+    }
+  }
+}

@@ -1,0 +1,1578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MARS Spare Parts — Selling Price List</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --surface-hover: #f1f5f9;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --muted: #64748b;
+    --navy: #0f294a;
+    --navy-2: #1e3a5f;
+    --accent: #2563eb;
+    --accent-soft: #eff6ff;
+    --green: #059669;
+    --green-soft: #ecfdf5;
+    --indigo: #4f46e5;
+    --violet: #7c3aed;
+    --teal: #0d9488;
+    --amber: #d97706;
+    --amber-soft: #fef3c7;
+    --danger: #dc2626;
+    --shadow-sm: 0 1px 2px rgba(15,23,42,.05);
+    --shadow-md: 0 4px 12px rgba(15,23,42,.08);
+  }
+  [data-theme="dark"] {
+    --bg: #0b1120;
+    --surface: #111827;
+    --surface-2: #1e293b;
+    --surface-hover: #263449;
+    --border: #2d3a4f;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --navy: #162c49;
+    --navy-2: #214068;
+    --accent: #60a5fa;
+    --accent-soft: rgba(59,130,246,.16);
+    --green: #34d399;
+    --green-soft: rgba(16,185,129,.16);
+    --indigo: #818cf8;
+    --violet: #a78bfa;
+    --teal: #2dd4bf;
+    --amber: #fbbf24;
+    --amber-soft: rgba(245,158,11,.16);
+    --danger: #f87171;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,.3);
+    --shadow-md: 0 6px 16px rgba(0,0,0,.45);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.4;
+    font-variant-numeric: tabular-nums;
+  }
+  button, input, select { font-family: inherit; }
+
+  header {
+    background: linear-gradient(135deg, #0c203b 0%, #16355d 100%);
+    color: #fff;
+    padding: 10px 18px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    box-shadow: 0 2px 10px rgba(0,0,0,.22);
+  }
+  .hdr-inner {
+    max-width: 1460px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 14px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .brand-area { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .brand-area h1 { margin: 0; font-size: 1.05rem; font-weight: 800; letter-spacing: .2px; }
+  .date-pill {
+    font-size: .7rem;
+    font-weight: 600;
+    background: rgba(255,255,255,.14);
+    color: #cbd5e1;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  .hdr-search {
+    flex: 1 1 320px;
+    max-width: 520px;
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .hdr-search input {
+    width: 100%;
+    padding: 8px 66px 8px 34px;
+    border-radius: 9px;
+    border: 1px solid rgba(255,255,255,.22);
+    background: rgba(255,255,255,.12);
+    color: #fff;
+    font-size: .88rem;
+    outline: none;
+    transition: background .15s, border-color .15s;
+  }
+  .hdr-search input::placeholder { color: #cbd5e1; }
+  .hdr-search input:focus { background: rgba(255,255,255,.2); border-color: #60a5fa; }
+  .search-icon { position: absolute; left: 11px; font-size: .85rem; color: #cbd5e1; pointer-events: none; }
+  .kbd-hint {
+    position: absolute; right: 10px; font-size: .7rem; color: #cbd5e1;
+    border: 1px solid rgba(255,255,255,.28); padding: 1px 6px; border-radius: 5px; pointer-events: none;
+  }
+  .clear-btn {
+    position: absolute; right: 10px; background: none; border: none; color: #fff;
+    cursor: pointer; font-size: 1.15rem; line-height: 1; display: none; padding: 2px 5px;
+  }
+
+  .hdr-actions { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+  .btn-hdr {
+    background: rgba(255,255,255,.12);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,.22);
+    padding: 6px 11px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: .79rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+  .btn-hdr:hover { background: rgba(255,255,255,.22); }
+  .btn-pricing { background: rgba(245,158,11,.22); border-color: rgba(251,191,36,.45); color: #fde68a; }
+  .btn-cart-hdr { background: #10b981; border-color: #34d399; color: #052e16; font-weight: 800; }
+  .btn-cart-hdr:hover { background: #34d399; }
+  .cart-badge { background: #064e3b; color: #ecfdf5; border-radius: 999px; padding: 1px 6px; font-size: .72rem; }
+
+  .mode-switch {
+    display: inline-flex;
+    background: rgba(0,0,0,.25);
+    padding: 2px;
+    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,.18);
+  }
+  .mode-opt {
+    border: none;
+    background: transparent;
+    color: #cbd5e1;
+    font-size: .76rem;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .mode-opt.active-shop { background: #fff; color: #0f294a; }
+  .mode-opt.active-cust { background: #10b981; color: #052e16; }
+
+  .pricing-wrap { position: relative; }
+  .pricing-popover {
+    position: absolute; top: calc(100% + 8px); right: 0; width: 270px;
+    background: var(--surface); color: var(--text); border: 1px solid var(--border);
+    border-radius: 12px; padding: 14px; box-shadow: var(--shadow-md); display: none; z-index: 80;
+  }
+  .pricing-popover.open { display: block; }
+  .pop-title { font-size: .82rem; font-weight: 800; margin: 0 0 10px; }
+  .pop-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: .82rem; font-weight: 600; }
+  .p-input {
+    width: 80px; padding: 5px 8px; border-radius: 7px; border: 1.5px solid var(--border);
+    background: var(--amber-soft); color: var(--text); font-weight: 800; font-size: .88rem; text-align: center;
+  }
+  .pop-preview {
+    font-size: .76rem; background: var(--green-soft); color: var(--green);
+    padding: 6px 8px; border-radius: 7px; font-weight: 700; text-align: center; margin-bottom: 8px;
+  }
+  .btn-reset-sm {
+    width: 100%; padding: 6px; border-radius: 7px; border: 1px solid var(--border);
+    background: var(--surface-2); color: var(--muted); font-size: .77rem; font-weight: 600; cursor: pointer;
+  }
+
+  .container { max-width: 1460px; margin: 0 auto; padding: 14px 18px 60px; }
+  .toolbar {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 11px 14px; box-shadow: var(--shadow-sm); margin-bottom: 12px;
+    display: flex; flex-direction: column; gap: 9px;
+  }
+  .toolbar-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+  .view-seg {
+    display: inline-flex; flex-wrap: wrap; background: var(--surface-2); padding: 3px;
+    border-radius: 9px; border: 1px solid var(--border); gap: 2px;
+  }
+  .tab-btn {
+    padding: 6px 13px; border-radius: 7px; border: none; background: transparent;
+    color: var(--muted); font-size: .82rem; font-weight: 700; cursor: pointer;
+  }
+  .tab-btn.active { background: var(--navy); color: #fff; box-shadow: var(--shadow-sm); }
+  .toolbar-meta { display: flex; align-items: center; gap: 10px; font-size: .8rem; color: var(--muted); }
+  .btn-clear-all {
+    background: var(--accent-soft); color: var(--accent); border: none;
+    padding: 4px 10px; border-radius: 6px; font-size: .76rem; font-weight: 700; cursor: pointer;
+  }
+
+  .filter-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+  .chip-row { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+  .chip {
+    padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--surface-2); color: var(--text); font-size: .77rem; font-weight: 600;
+    cursor: pointer; white-space: nowrap;
+  }
+  .chip:hover { border-color: var(--accent); }
+  .chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .dropdown-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .select-filter {
+    padding: 5px 9px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--surface-2); color: var(--text); font-size: .79rem; font-weight: 600;
+  }
+
+  .quick-tags { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+  .quick-lbl { font-size: .72rem; font-weight: 700; color: var(--muted); }
+  .q-tag {
+    font-size: .73rem; padding: 2px 9px; border-radius: 999px; border: 1px dashed var(--border);
+    background: var(--surface-2); color: var(--muted); cursor: pointer;
+  }
+  .q-tag:hover { border-color: var(--accent); color: var(--accent); }
+
+  .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(430px, 1fr)); gap: 13px; }
+  @media (max-width: 500px) { .cards-grid { grid-template-columns: 1fr; } }
+  .model-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 13px;
+    padding: 14px 15px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 10px;
+    transition: box-shadow .15s;
+  }
+  .model-card:hover { box-shadow: var(--shadow-md); }
+
+  .card-head {
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;
+    border-bottom: 1px solid var(--border); padding-bottom: 9px;
+  }
+  .pill-row { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 4px; align-items: center; }
+  .brand-pill {
+    font-size: .68rem; font-weight: 800; text-transform: uppercase;
+    padding: 2px 7px; border-radius: 5px; background: var(--accent-soft); color: var(--accent);
+  }
+  .code-pill { font-size: .68rem; font-weight: 700; padding: 2px 7px; border-radius: 5px; background: var(--amber-soft); color: var(--amber); }
+  .sum-pill { font-size: .68rem; font-weight: 700; padding: 2px 7px; border-radius: 5px; background: var(--green-soft); color: var(--green); }
+  .model-title { margin: 0; font-size: 1.03rem; font-weight: 800; color: var(--text); }
+  .copy-btn {
+    background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+    padding: 5px 10px; border-radius: 7px; font-size: .74rem; font-weight: 700; cursor: pointer; white-space: nowrap;
+  }
+  .copy-btn:hover { background: var(--green-soft); color: var(--green); border-color: transparent; }
+
+  .sec-title { font-size: .7rem; font-weight: 800; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); margin-bottom: 5px; }
+  .row-list { display: flex; flex-direction: column; gap: 4px; }
+  .part-row {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    padding: 6px 9px; border-radius: 8px; background: var(--surface-2); border: 1px solid transparent;
+  }
+  .part-row:hover { background: var(--surface-hover); border-color: var(--border); }
+  .part-left { display: flex; align-items: flex-start; gap: 7px; min-width: 0; flex: 1; }
+  .g-dot { width: 8px; height: 8px; border-radius: 999px; margin-top: 5px; flex-shrink: 0; background: var(--muted); }
+  .dot-incell { background: var(--accent); }
+  .dot-hard { background: var(--indigo); }
+  .dot-soft { background: var(--violet); }
+  .dot-bemax { background: var(--green); }
+  .dot-hc { background: var(--amber); }
+  .dot-ori { background: var(--teal); }
+
+  .part-name { font-size: .81rem; font-weight: 700; color: var(--text); word-break: break-word; }
+  .warr-tag {
+    display: inline-block; font-size: .62rem; font-weight: 800;
+    background: var(--green-soft); color: var(--green); padding: 0 5px; border-radius: 4px; margin-left: 4px; vertical-align: middle;
+  }
+  .part-sub { font-size: .7rem; color: var(--muted); display: block; }
+  .part-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .price-stack { text-align: right; line-height: 1.2; }
+  .sell-tag { font-weight: 800; color: var(--green); font-size: .92rem; display: block; }
+  .cost-sub { font-size: .66rem; color: var(--muted); display: block; }
+  .add-btn {
+    width: 26px; height: 26px; border-radius: 7px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--accent); font-size: .95rem; font-weight: 800;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+  }
+  .add-btn:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .add-btn.added { background: var(--green); color: #fff; border-color: var(--green); }
+
+  .collapse-btn {
+    width: 100%; text-align: left; background: var(--surface-2); border: 1px solid var(--border);
+    color: var(--text); padding: 6px 10px; border-radius: 8px; font-size: .77rem; font-weight: 700;
+    cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+  }
+  .collapse-btn:hover { background: var(--surface-hover); }
+  .badge-list { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+  .compat-badge { background: var(--surface-2); border: 1px solid var(--border); border-radius: 5px; padding: 2px 7px; font-size: .71rem; color: var(--text); }
+
+  .table-wrap {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    overflow: auto; max-height: 73vh; box-shadow: var(--shadow-sm);
+  }
+  table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: .8rem; }
+  thead th {
+    position: sticky; top: 0; background: var(--navy); color: #fff; padding: 9px 10px;
+    text-align: left; white-space: nowrap; z-index: 6;
+    border-right: 1px solid rgba(255,255,255,.12); border-bottom: 1px solid rgba(255,255,255,.15);
+  }
+  thead th.sortable { cursor: pointer; }
+  thead th.sortable:hover { background: var(--navy-2); }
+  tbody td {
+    padding: 7px 10px; border-bottom: 1px solid var(--border); border-right: 1px solid var(--border);
+    vertical-align: middle; background: var(--surface);
+  }
+  tbody tr:nth-child(even) td { background: var(--surface-2); }
+  .sticky-col-1 { position: sticky; left: 0; z-index: 3; min-width: 84px; max-width: 84px; }
+  .sticky-col-2 { position: sticky; left: 84px; z-index: 3; min-width: 195px; font-weight: 700; box-shadow: 2px 0 5px rgba(15,23,42,.06); }
+  thead th.sticky-col-1, thead th.sticky-col-2 { z-index: 10; background: var(--navy); }
+
+  td.num { text-align: right; font-weight: 800; color: var(--green); white-space: nowrap; }
+  td.cell-clickable { cursor: pointer; transition: background .12s; }
+  td.cell-clickable:hover { background: var(--green-soft) !important; }
+  td.num-cost { text-align: right; color: var(--muted); white-space: nowrap; font-weight: 600; }
+
+  .load-more-wrap { text-align: center; margin-top: 16px; }
+  .btn-primary {
+    background: var(--navy); color: #fff; border: none; padding: 9px 22px;
+    border-radius: 9px; font-size: .86rem; font-weight: 700; cursor: pointer;
+  }
+  .btn-primary:disabled { opacity: .6; cursor: not-allowed; }
+  .empty-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 40px 20px; text-align: center; color: var(--muted);
+  }
+
+  .drawer-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,.5); display: none; justify-content: flex-end; z-index: 90; }
+  .drawer-backdrop.open { display: flex; }
+  .drawer {
+    background: var(--surface); color: var(--text); width: 420px; max-width: 95vw;
+    height: 100%; padding: 18px; display: flex; flex-direction: column; gap: 12px;
+    box-shadow: -6px 0 25px rgba(0,0,0,.25);
+  }
+  .drawer-list { flex: 1; overflow: auto; display: flex; flex-direction: column; gap: 8px; }
+  .cart-item {
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 9px;
+    padding: 9px 11px; display: flex; justify-content: space-between; gap: 8px; align-items: center;
+  }
+  .cart-summary { border-top: 1px solid var(--border); padding-top: 10px; display: flex; flex-direction: column; gap: 7px; }
+  .sum-row { display: flex; justify-content: space-between; font-size: .86rem; align-items: center; }
+  .sum-total { font-size: 1.12rem; font-weight: 800; color: var(--green); }
+
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(15,23,42,.55);
+    display: none; align-items: center; justify-content: center; z-index: 100; padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--surface); color: var(--text); border-radius: 14px;
+    max-width: 540px; width: 100%; padding: 18px 20px; box-shadow: 0 10px 30px rgba(0,0,0,.3);
+    max-height: 85vh; overflow: auto;
+  }
+  .auth-modal { max-width: 380px; }
+  .auth-field { display: flex; flex-direction: column; gap: 4px; margin-top: 10px; font-size: .8rem; font-weight: 700; }
+  .auth-input {
+    width: 100%; padding: 9px 11px; border-radius: 8px; border: 1.5px solid var(--border);
+    background: var(--surface-2); color: var(--text); font-size: .9rem; outline: none;
+  }
+  .auth-input:focus { border-color: var(--accent); }
+  .auth-err { color: var(--danger); font-size: .8rem; font-weight: 700; min-height: 18px; margin: 8px 0; }
+
+  .toast {
+    position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
+    background: #0f172a; color: #fff; padding: 9px 18px; border-radius: 9px;
+    font-size: .84rem; font-weight: 700; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 120;
+  }
+  .toast.show { opacity: 1; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <div class="hdr-inner">
+    <div class="brand-area">
+      <h1>MARS Spare Parts</h1>
+      <span class="date-pill" id="dateBadge">Cloud</span>
+    </div>
+
+    <div class="hdr-search">
+      <span class="search-icon">&#128269;</span>
+      <input id="searchInput" type="text" placeholder="Search model, battery code, or grade (e.g. iPhone 13, BLP817, Soft OLED)...">
+      <span class="kbd-hint" id="kbdHint">/</span>
+      <button id="clearSearch" class="clear-btn" title="Clear">&times;</button>
+    </div>
+
+    <div class="hdr-actions">
+      <div class="pricing-wrap hidden" id="pricingWrap">
+        <button class="btn-hdr btn-pricing" id="pricingBtn">&#9881; ×2 + RM30</button>
+        <div class="pricing-popover" id="pricingPopover">
+          <p class="pop-title">Selling Price Simulator</p>
+          <div class="pop-row">
+            <span>Part Markup (×)</span>
+            <input id="markupInput" class="p-input" type="number" step="0.1" min="1" value="2">
+          </div>
+          <div class="pop-row">
+            <span>Service Fee (RM)</span>
+            <input id="serviceInput" class="p-input" type="number" step="5" min="0" value="30">
+          </div>
+          <div class="pop-preview" id="formulaPreview">Cost × 2 + RM 30</div>
+          <button class="btn-reset-sm" id="resetPriceBtn">Reset Default (×2 + RM30)</button>
+        </div>
+      </div>
+
+      <div class="mode-switch" title="Shop Mode requires authorized Admin login">
+        <button class="mode-opt" id="modeShopBtn">&#128274; Shop</button>
+        <button class="mode-opt active-cust" id="modeCustBtn">Customer</button>
+      </div>
+
+      <button class="btn-hdr hidden" id="helplineBtn">Helpline</button>
+      <button class="btn-hdr" id="themeBtn" title="Toggle Theme">&#9790;</button>
+      <button class="btn-hdr btn-cart-hdr" id="cartFab">Quote <span class="cart-badge" id="cartCount">0</span></button>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <div class="toolbar">
+    <div class="toolbar-top">
+      <div class="view-seg" id="viewTabs">
+        <button class="tab-btn active" data-view="cards">Phone Models</button>
+        <button class="tab-btn" data-view="screen">Screen Prices</button>
+        <button class="tab-btn" data-view="battery">Battery Prices</button>
+        <button class="tab-btn" data-view="table">All Parts</button>
+      </div>
+      <div class="toolbar-meta">
+        <span id="statsText">Connecting to Firestore...</span>
+        <button class="btn-clear-all hidden" id="resetFiltersBtn">Reset Filters</button>
+      </div>
+    </div>
+
+    <div class="filter-row">
+      <div class="chip-row" id="brandChips"></div>
+      <div class="dropdown-group">
+        <select id="brandSelect" class="select-filter"><option value="">All Brands</option></select>
+        <select id="catSelect" class="select-filter"><option value="">All Categories</option></select>
+        <select id="gradeSelect" class="select-filter"><option value="">All Grades</option></select>
+      </div>
+    </div>
+
+    <div class="quick-tags" id="quickTags">
+      <span class="quick-lbl">Quick search:</span>
+    </div>
+  </div>
+
+  <div id="mainContent">
+    <div class="empty-card">
+      <p style="font-size:1rem;font-weight:700;margin:0 0 6px;">Loading price catalog from Firebase...</p>
+      <p style="font-size:.83rem;margin:0;">Signing in securely and fetching latest spare part prices.</p>
+    </div>
+  </div>
+  <div class="load-more-wrap" id="loadMoreWrap" style="display:none;">
+    <button class="btn-primary" id="loadMoreBtn">Load More</button>
+  </div>
+</div>
+
+<div class="drawer-backdrop" id="cartDrawer">
+  <div class="drawer">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h3 style="margin:0;">Customer Quote Cart</h3>
+      <button id="closeCart" style="background:none;border:none;font-size:1.4rem;cursor:pointer;color:var(--text);">&times;</button>
+    </div>
+    <div class="drawer-list" id="cartList"></div>
+    <div class="cart-summary">
+      <div class="sum-row">
+        <span style="font-weight:600;">Discount (RM):</span>
+        <input id="discountInput" class="p-input" type="number" min="0" step="5" value="0" style="width:90px;">
+      </div>
+      <div class="sum-row sum-total"><span>Customer Total:</span><span id="cartTotalSell">RM 0</span></div>
+      <div class="sum-row cost-only hidden" style="color:var(--muted);font-size:.81rem;"><span>Total Cost:</span><span id="cartTotalCost">RM 0</span></div>
+      <div class="sum-row cost-only hidden" style="color:var(--green);font-size:.85rem;font-weight:700;"><span>Est. Profit:</span><span id="cartTotalProfit">RM 0</span></div>
+      <div style="display:flex;gap:8px;margin-top:4px;">
+        <button class="btn-primary" id="copyCartBtn" style="flex:1;background:#059669;">Copy WhatsApp Quote</button>
+        <button class="btn-reset-sm" id="clearCartBtn" style="width:auto;padding:0 12px;">Clear</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="helplineModal">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h3 style="margin:0;">MARS Mobile — Branch Helplines</h3>
+      <button id="closeModal" style="background:none;border:none;font-size:1.3rem;cursor:pointer;color:var(--text);">&times;</button>
+    </div>
+    <table id="helplineTable"></table>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="authModal">
+  <div class="modal auth-modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h3 style="margin:0;">&#128274; Shop Admin Sign-In</h3>
+      <button id="authCloseX" style="background:none;border:none;font-size:1.3rem;cursor:pointer;color:var(--text);">&times;</button>
+    </div>
+    <p style="font-size:.8rem;color:var(--muted);margin:6px 0 0;">Sign in with your authorized Shop Admin account to unlock wholesale cost prices and supplier helplines.</p>
+    <label class="auth-field">Admin Email
+      <input id="authEmail" class="auth-input" type="email" autocomplete="username" placeholder="admin@yourshop.com">
+    </label>
+    <label class="auth-field">Password
+      <input id="authPass" class="auth-input" type="password" autocomplete="current-password" placeholder="••••••••">
+    </label>
+    <div id="authError" class="auth-err"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;">
+      <button class="btn-reset-sm" id="authCancelBtn" style="width:auto;padding:8px 14px;">Cancel</button>
+      <button class="btn-primary" id="authSubmitBtn" style="padding:8px 18px;">Sign In</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Copied!</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-analytics.js";
+import {
+  getAuth,
+  onAuthStateChanged,
+  signInAnonymously,
+  signInWithEmailAndPassword,
+  signOut
+} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+import {
+  getFirestore,
+  doc,
+  getDoc
+} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCHeYME7BO_e6qb-ppinZrQrf1CSGBpzj8",
+  authDomain: "repairprice-59675.firebaseapp.com",
+  projectId: "repairprice-59675",
+  storageBucket: "repairprice-59675.firebasestorage.app",
+  messagingSenderId: "1029477688837",
+  appId: "1:1029477688837:web:98248e3ec29353f096de6c",
+  measurementId: "G-6T5RN6GWDZ"
+};
+
+const app = initializeApp(firebaseConfig);
+try { getAnalytics(app); } catch {}
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const savedPrefs = (() => {
+  try { return JSON.parse(localStorage.getItem("mars_pricelist_prefs") || "{}"); }
+  catch { return {}; }
+})();
+
+const DATA = {
+  loaded: false,
+  info: { effective_date_display: "Cloud", helplines: [] },
+  brands: [],
+  cats: [],
+  subs: [],
+  buckets: [],
+  labels: [],
+  screenOrder: [],
+  batteryOrder: [],
+  models: [],
+  items: [], // [mid, catIdx, subIdx, gbIdx, glIdx, sellPrice, partCode, color, specs, compat, isFrame]
+  shopPrivate: null // { rawBuckets, rawLabels, details: [[cost, warranty, rawGbIdx, rawGlIdx], ...], helplines }
+};
+
+let modelItems = [];
+let modelSearchText = [];
+let itemSearchText = [];
+
+const state = {
+  view: "cards",
+  search: "",
+  brand: "",
+  cat: "",
+  grade: "",
+  limit: 60,
+  theme: savedPrefs.theme || "light",
+  markup: 2,
+  service: 30,
+  customerMode: true, // Always starts in safe Customer Mode on load
+  sortCol: "default",
+  sortDir: 1,
+  cart: [],
+  discount: 0,
+  openOther: new Set(),
+  openCompat: new Set()
+};
+
+function savePrefs() {
+  try {
+    localStorage.setItem("mars_pricelist_prefs", JSON.stringify({ theme: state.theme }));
+  } catch {}
+}
+
+function escHtml(str) {
+  return String(str ?? "").replace(/[&<>"']/g, s => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[s]);
+}
+
+function stripWarranty(str) {
+  return String(str ?? "")
+    .replace(/\(\s*1\s*(?:Y|YEAR)\s*(?:WARRANTY)?\s*\)/gi, "")
+    .replace(/\b1\s*(?:Y|YEAR)\s*WARRANTY\b/gi, "")
+    .replace(/\b1Y\b/gi, "")
+    .replace(/\(\s*\)/g, "")
+    .replace(/\s{2,}/g, " ")
+    .replace(/\s+\)/g, ")")
+    .trim();
+}
+
+function getSellPrice(idx) {
+  const it = DATA.items[idx];
+  if (!state.customerMode && DATA.shopPrivate) {
+    const cost = DATA.shopPrivate.details[idx][0];
+    return Math.round((cost * state.markup + state.service) * 100) / 100;
+  }
+  return it[5];
+}
+
+function getCostPrice(idx) {
+  if (!state.customerMode && DATA.shopPrivate) {
+    return DATA.shopPrivate.details[idx][0];
+  }
+  return null;
+}
+
+function getWarrantyFlag(idx) {
+  if (!state.customerMode && DATA.shopPrivate) {
+    return DATA.shopPrivate.details[idx][1] === 1;
+  }
+  return false;
+}
+
+function getGradeLabel(idx) {
+  if (!state.customerMode && DATA.shopPrivate) {
+    const rawGlIdx = DATA.shopPrivate.details[idx][3];
+    return DATA.shopPrivate.rawLabels[rawGlIdx];
+  }
+  return DATA.labels[DATA.items[idx][4]];
+}
+
+function getGradeBucket(idx) {
+  if (!state.customerMode && DATA.shopPrivate) {
+    const rawGbIdx = DATA.shopPrivate.details[idx][2];
+    return DATA.shopPrivate.rawBuckets[rawGbIdx];
+  }
+  return DATA.buckets[DATA.items[idx][3]];
+}
+
+function fmtRM(p) {
+  return "RM " + (Number.isInteger(p) ? p.toLocaleString("en-MY") : p.toFixed(2));
+}
+
+function dotClass(label) {
+  const u = label.toUpperCase();
+  if (u.includes("INCELL") || u.includes("SUPER FHD")) return "dot-incell";
+  if (u.includes("HARD OLED")) return "dot-hard";
+  if (u.includes("SOFT OLED")) return "dot-soft";
+  if (u.includes("BEMAX")) return "dot-bemax";
+  if (u.includes("HIGH CAPACITY")) return "dot-hc";
+  if (u.includes("ORI")) return "dot-ori";
+  return "";
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2000);
+}
+
+function updateModeAndPricingUI() {
+  document.getElementById("markupInput").value = state.markup;
+  document.getElementById("serviceInput").value = state.service;
+  document.getElementById("pricingBtn").innerHTML = `&#9881; ×${state.markup} + RM${state.service}`;
+  document.getElementById("formulaPreview").textContent = `Cost × ${state.markup} + RM ${state.service}`;
+  document.getElementById("pricingWrap").classList.toggle("hidden", state.customerMode);
+  document.getElementById("helplineBtn").classList.toggle("hidden", state.customerMode);
+
+  const shopBtn = document.getElementById("modeShopBtn");
+  const custBtn = document.getElementById("modeCustBtn");
+  shopBtn.innerHTML = state.customerMode ? "&#128274; Shop" : "&#128275; Shop";
+  shopBtn.className = "mode-opt" + (!state.customerMode ? " active-shop" : "");
+  custBtn.className = "mode-opt" + (state.customerMode ? " active-cust" : "");
+}
+
+function updateToolbarState() {
+  const hasFilter = Boolean(state.search || state.brand || state.cat !== "" || state.grade !== "");
+  document.getElementById("resetFiltersBtn").classList.toggle("hidden", !hasFilter);
+  document.getElementById("quickTags").classList.toggle("hidden", Boolean(state.search));
+}
+
+function buildSearchIndexes() {
+  modelItems = new Array(DATA.models.length).fill(null).map(() => []);
+  for (let i = 0; i < DATA.items.length; i++) {
+    modelItems[DATA.items[i][0]].push(i);
+  }
+  modelSearchText = DATA.models.map((m, mid) => {
+    const brand = DATA.brands[m[0]];
+    const parts = [brand, m[1], m[2]];
+    for (const idx of modelItems[mid]) {
+      const it = DATA.items[idx];
+      if (it[6]) parts.push(it[6]);
+      if (it[9]) parts.push(it[9]);
+      parts.push(DATA.subs[it[2]], DATA.buckets[it[3]]);
+    }
+    return parts.join(" ").toLowerCase();
+  });
+  itemSearchText = DATA.items.map(it => {
+    const m = DATA.models[it[0]];
+    return (
+      DATA.brands[m[0]] + " " + m[1] + " " + m[2] + " " +
+      DATA.cats[it[1]] + " " + DATA.subs[it[2]] + " " +
+      DATA.buckets[it[3]] + " " + DATA.labels[it[4]] + " " +
+      it[6] + " " + it[7] + " " + it[8] + " " + it[9]
+    ).toLowerCase();
+  });
+}
+
+function populateCatalogControls() {
+  document.getElementById("dateBadge").textContent = DATA.info.effective_date_display || DATA.info.effective_date;
+
+  const brandSel = document.getElementById("brandSelect");
+  brandSel.innerHTML = `<option value="">All Brands (${DATA.brands.length})</option>`;
+  DATA.brands.forEach(b => {
+    const opt = document.createElement("option");
+    opt.value = b;
+    opt.textContent = b;
+    brandSel.appendChild(opt);
+  });
+
+  const catSel = document.getElementById("catSelect");
+  catSel.innerHTML = `<option value="">All Categories</option>`;
+  DATA.cats.forEach((c, i) => {
+    const opt = document.createElement("option");
+    opt.value = String(i);
+    opt.textContent = c;
+    catSel.appendChild(opt);
+  });
+
+  const gradeSel = document.getElementById("gradeSelect");
+  gradeSel.innerHTML = `<option value="">All Grades</option>`;
+  DATA.buckets.forEach((g, i) => {
+    const opt = document.createElement("option");
+    opt.value = String(i);
+    opt.textContent = g;
+    gradeSel.appendChild(opt);
+  });
+
+  const chipRow = document.getElementById("brandChips");
+  chipRow.innerHTML = "";
+  const topBrands = ["", ...DATA.brands.slice(0, 9)];
+  topBrands.forEach(b => {
+    const btn = document.createElement("button");
+    btn.className = "chip" + (b === state.brand ? " active" : "");
+    btn.textContent = b === "" ? "All" : b;
+    btn.dataset.brand = b;
+    btn.addEventListener("click", () => setBrand(b));
+    chipRow.appendChild(btn);
+  });
+}
+
+async function ensureAnonymousOrCurrentAuth() {
+  if (auth.currentUser) return auth.currentUser;
+  return new Promise((resolve, reject) => {
+    const unsub = onAuthStateChanged(auth, async user => {
+      unsub();
+      if (user) {
+        resolve(user);
+      } else {
+        try {
+          const cred = await signInAnonymously(auth);
+          resolve(cred.user);
+        } catch (err) {
+          reject(err);
+        }
+      }
+    }, reject);
+  });
+}
+
+async function loadPublicCatalog() {
+  await ensureAnonymousOrCurrentAuth();
+  const metaSnap = await getDoc(doc(db, "public_catalog", "meta"));
+  if (!metaSnap.exists()) {
+    document.getElementById("statsText").textContent = "Catalog not seeded yet";
+    document.getElementById("mainContent").innerHTML = `<div class="empty-card">
+      <p style="font-size:1.05rem;font-weight:800;margin:0 0 8px;">Firestore Catalog Not Uploaded Yet</p>
+      <p style="font-size:.85rem;margin:0 0 10px;">Your Firebase app is connected to <strong>${escHtml(firebaseConfig.projectId)}</strong>, but <code>public_catalog/meta</code> does not exist yet.</p>
+      <p style="font-size:.82rem;margin:0;">Deploy <code>firestore.rules</code> and run <code>upload_to_firestore.py --upload --cred serviceAccountKey.json</code> to seed your prices.</p>
+    </div>`;
+    return;
+  }
+
+  const meta = metaSnap.data();
+  const chunkCount = meta.chunkCount || 0;
+  const chunkRefs = Array.from({ length: chunkCount }, (_, i) => getDoc(doc(db, "public_catalog", `chunk_${i}`)));
+  const chunkSnaps = await Promise.all(chunkRefs);
+
+  const items = [];
+  for (const snap of chunkSnaps) {
+    if (snap.exists()) {
+      const d = snap.data();
+      items.push(...JSON.parse(d.itemsJson));
+    }
+  }
+
+  DATA.info = {
+    effective_date: meta.effective_date || "",
+    effective_date_display: meta.effective_date_display || meta.effective_date || "Latest",
+    helplines: []
+  };
+  DATA.brands = meta.brands || [];
+  DATA.cats = meta.cats || [];
+  DATA.subs = meta.subs || [];
+  DATA.buckets = meta.buckets || [];
+  DATA.labels = meta.labels || [];
+  DATA.screenOrder = meta.screenOrder || [];
+  DATA.batteryOrder = meta.batteryOrder || [];
+  DATA.models = JSON.parse(meta.modelsJson || "[]");
+  DATA.items = items;
+  DATA.loaded = true;
+  state.markup = typeof meta.markup === "number" ? meta.markup : 2;
+  state.service = typeof meta.serviceFee === "number" ? meta.serviceFee : 30;
+
+  buildSearchIndexes();
+  populateCatalogControls();
+  updateModeAndPricingUI();
+  render();
+}
+
+async function loadShopPrivateData() {
+  const metaSnap = await getDoc(doc(db, "shop_private", "meta"));
+  if (!metaSnap.exists()) {
+    throw new Error("shop_private/meta not found in Firestore.");
+  }
+  const meta = metaSnap.data();
+  const chunkCount = meta.chunkCount || 0;
+  const chunkRefs = Array.from({ length: chunkCount }, (_, i) => getDoc(doc(db, "shop_private", `chunk_${i}`)));
+  const chunkSnaps = await Promise.all(chunkRefs);
+
+  const details = [];
+  for (const snap of chunkSnaps) {
+    if (snap.exists()) {
+      details.push(...JSON.parse(snap.data().detailsJson));
+    }
+  }
+
+  DATA.shopPrivate = {
+    helplines: meta.helplines || [],
+    rawBuckets: meta.rawBuckets || [],
+    rawLabels: meta.rawLabels || [],
+    details
+  };
+
+  const hTbl = document.getElementById("helplineTable");
+  hTbl.innerHTML = "<thead><tr><th>Branch</th><th>Phone Number</th></tr></thead><tbody>" +
+    DATA.shopPrivate.helplines.map(h => `<tr><td><strong>${escHtml(h.branch)}</strong></td><td>${escHtml(h.phone)}</td></tr>`).join("") +
+    "</tbody>";
+}
+
+function resetAllFilters() {
+  state.search = "";
+  state.brand = "";
+  state.cat = "";
+  state.grade = "";
+  state.limit = 60;
+  document.getElementById("searchInput").value = "";
+  document.getElementById("clearSearch").style.display = "none";
+  document.getElementById("kbdHint").style.display = "block";
+  document.getElementById("brandSelect").value = "";
+  document.getElementById("catSelect").value = "";
+  document.getElementById("gradeSelect").value = "";
+  document.querySelectorAll("#brandChips .chip").forEach(c => c.classList.toggle("active", c.dataset.brand === ""));
+  render();
+}
+
+function setBrand(b) {
+  state.brand = b;
+  state.limit = 60;
+  document.getElementById("brandSelect").value = b;
+  document.querySelectorAll("#brandChips .chip").forEach(c => c.classList.toggle("active", c.dataset.brand === b));
+  render();
+}
+
+function matchTokens(haystack, query) {
+  if (!query) return true;
+  const tokens = query.split(/\s+/).filter(Boolean);
+  for (const t of tokens) {
+    if (!haystack.includes(t)) return false;
+  }
+  return true;
+}
+
+function itemMatches(idx) {
+  const it = DATA.items[idx];
+  const m = DATA.models[it[0]];
+  if (state.brand && DATA.brands[m[0]] !== state.brand) return false;
+  if (state.cat !== "" && String(it[1]) !== state.cat) return false;
+  if (state.grade !== "" && String(it[3]) !== state.grade) return false;
+  if (state.search && !matchTokens(itemSearchText[idx], state.search)) return false;
+  return true;
+}
+
+function addToCart(idx, btnEl) {
+  state.cart.push(idx);
+  document.getElementById("cartCount").textContent = String(state.cart.length);
+  const m = DATA.models[DATA.items[idx][0]];
+  showToast(`Added to quote: ${m[1]}`);
+  if (btnEl) {
+    btnEl.classList.add("added");
+    btnEl.textContent = "✓";
+    setTimeout(() => { btnEl.classList.remove("added"); btnEl.textContent = "+"; }, 900);
+  }
+}
+
+function renderCart() {
+  document.getElementById("cartCount").textContent = String(state.cart.length);
+  const list = document.getElementById("cartList");
+  if (state.cart.length === 0) {
+    list.innerHTML = `<p style="color:var(--muted);font-size:.86rem;text-align:center;margin-top:34px;">Your quote cart is empty.<br>Click the <strong>+</strong> button on any part to build a customer quote.</p>`;
+  } else {
+    list.innerHTML = state.cart.map((idx, pos) => {
+      const it = DATA.items[idx];
+      const m = DATA.models[it[0]];
+      const sell = getSellPrice(idx);
+      const cost = getCostPrice(idx);
+      const gName = stripWarranty(DATA.labels[it[4]]);
+      return `<div class="cart-item">
+        <div>
+          <div style="font-weight:700;font-size:.85rem;">${escHtml(m[1])}</div>
+          <div style="font-size:.75rem;color:var(--muted);">${escHtml(DATA.subs[it[2]])} • ${escHtml(gName)}</div>
+          ${cost !== null ? `<div style="font-size:.7rem;color:var(--muted);">Cost: ${fmtRM(cost)}</div>` : ""}
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <strong style="color:var(--green);white-space:nowrap;">${fmtRM(sell)}</strong>
+          <button data-pos="${pos}" class="rm-cart" style="background:none;border:none;color:var(--danger);font-size:1.15rem;cursor:pointer;">&times;</button>
+        </div>
+      </div>`;
+    }).join("");
+    list.querySelectorAll(".rm-cart").forEach(btn => {
+      btn.addEventListener("click", () => { state.cart.splice(Number(btn.dataset.pos), 1); renderCart(); });
+    });
+  }
+
+  let totalSell = 0;
+  let totalCost = 0;
+  for (const idx of state.cart) {
+    totalSell += getSellPrice(idx);
+    const c = getCostPrice(idx);
+    if (c !== null) totalCost += c;
+  }
+  const finalSell = Math.max(0, totalSell - state.discount);
+  document.getElementById("cartTotalSell").textContent = fmtRM(finalSell);
+  document.getElementById("cartTotalCost").textContent = fmtRM(totalCost);
+  document.getElementById("cartTotalProfit").textContent = fmtRM(finalSell - totalCost);
+  document.querySelectorAll(".cost-only").forEach(el => el.classList.toggle("hidden", state.customerMode || !DATA.shopPrivate));
+}
+
+function copyCartQuote() {
+  if (state.cart.length === 0) { showToast("Quote cart is empty!"); return; }
+  const lines = ["Hi! Here is your repair price estimate (including installation):"];
+  let totalSell = 0;
+  state.cart.forEach((idx, n) => {
+    const it = DATA.items[idx];
+    const m = DATA.models[it[0]];
+    const sell = getSellPrice(idx);
+    totalSell += sell;
+    const gName = stripWarranty(DATA.labels[it[4]]);
+    lines.push(`${n + 1}. *${m[1]}* — ${DATA.subs[it[2]]} (${gName}): *${fmtRM(sell)}*`);
+  });
+  if (state.discount > 0) lines.push(`Discount: -${fmtRM(state.discount)}`);
+  const finalSell = Math.max(0, totalSell - state.discount);
+  lines.push(`\n*Total (Installed): ${fmtRM(finalSell)}*`);
+  navigator.clipboard.writeText(lines.join("\n")).then(() => showToast("WhatsApp quote copied!"));
+}
+
+function copyModelQuote(mid) {
+  const m = DATA.models[mid];
+  const idxs = modelItems[mid].filter(itemMatches);
+  const lines = [`*${m[1]}*${m[2] ? " (" + m[2] + ")" : ""} — Installed Price List:`];
+  const screens = idxs.filter(i => DATA.cats[DATA.items[i][1]] === "Screen (OGS)");
+  const bats = idxs.filter(i => DATA.cats[DATA.items[i][1]] === "Battery");
+  const others = idxs.filter(i => {
+    const c = DATA.cats[DATA.items[i][1]];
+    return c !== "Screen (OGS)" && c !== "Battery";
+  });
+  if (screens.length) {
+    lines.push("\n*Screen / LCD:*");
+    screens.forEach(i => {
+      lines.push(`- ${stripWarranty(DATA.labels[DATA.items[i][4]])}: *${fmtRM(getSellPrice(i))}*`);
+    });
+  }
+  if (bats.length) {
+    lines.push("\n*Battery:*");
+    bats.forEach(i => {
+      const it = DATA.items[i];
+      lines.push(`- ${stripWarranty(DATA.buckets[it[3]])}${it[6] ? " [" + it[6] + "]" : ""}: *${fmtRM(getSellPrice(i))}*`);
+    });
+  }
+  if (others.length) {
+    lines.push("\n*Other Parts:*");
+    others.forEach(i => {
+      const it = DATA.items[i];
+      lines.push(`- ${DATA.subs[it[2]]} (${stripWarranty(DATA.labels[it[4]])}): *${fmtRM(getSellPrice(i))}*`);
+    });
+  }
+  navigator.clipboard.writeText(lines.join("\n")).then(() => showToast(`${m[1]} prices copied!`));
+}
+
+function renderEmptyState(container) {
+  const div = document.createElement("div");
+  div.className = "empty-card";
+  div.innerHTML = `<p style="font-size:1rem;font-weight:700;margin:0 0 8px;">No matching models or parts found</p>
+    <p style="font-size:.84rem;margin:0 0 14px;">Try another search keyword or reset your filters.</p>
+    <button class="btn-primary" id="emptyResetBtn">Reset All Filters</button>`;
+  div.querySelector("#emptyResetBtn").addEventListener("click", resetAllFilters);
+  container.appendChild(div);
+  document.getElementById("loadMoreWrap").style.display = "none";
+}
+
+function renderCards(container) {
+  const matchedModels = [];
+  for (let mid = 0; mid < DATA.models.length; mid++) {
+    const m = DATA.models[mid];
+    if (state.brand && DATA.brands[m[0]] !== state.brand) continue;
+    if (state.search && !matchTokens(modelSearchText[mid], state.search)) continue;
+    const matchedIdx = modelItems[mid].filter(idx => {
+      const it = DATA.items[idx];
+      if (state.cat !== "" && String(it[1]) !== state.cat) return false;
+      if (state.grade !== "" && String(it[3]) !== state.grade) return false;
+      return true;
+    });
+    if (matchedIdx.length > 0) matchedModels.push({ mid, matchedIdx });
+  }
+
+  const total = matchedModels.length;
+  const shown = matchedModels.slice(0, state.limit);
+  document.getElementById("statsText").textContent = `${shown.length.toLocaleString()} / ${total.toLocaleString()} models`;
+
+  if (total === 0) { renderEmptyState(container); return; }
+
+  const catNameSelected = state.cat !== "" ? DATA.cats[Number(state.cat)] : "";
+  const forceOpenOther = Boolean(catNameSelected && catNameSelected !== "Screen (OGS)" && catNameSelected !== "Battery");
+
+  const grid = document.createElement("div");
+  grid.className = "cards-grid";
+
+  for (const { mid, matchedIdx } of shown) {
+    const m = DATA.models[mid];
+    const brand = DATA.brands[m[0]];
+    const screens = matchedIdx.filter(i => DATA.cats[DATA.items[i][1]] === "Screen (OGS)");
+    const bats = matchedIdx.filter(i => DATA.cats[DATA.items[i][1]] === "Battery");
+    const others = matchedIdx.filter(i => {
+      const c = DATA.cats[DATA.items[i][1]];
+      return c !== "Screen (OGS)" && c !== "Battery";
+    });
+
+    const compatSet = new Set();
+    let batCode = "";
+    for (const i of matchedIdx) {
+      const it = DATA.items[i];
+      if (it[6] && !batCode) batCode = it[6];
+      if (it[9]) it[9].split(", ").forEach(c => { if (c) compatSet.add(c); });
+    }
+
+    const minScr = screens.length ? Math.min(...screens.map(getSellPrice)) : null;
+    const minBat = bats.length ? Math.min(...bats.map(getSellPrice)) : null;
+
+    let html = `<div class="card-head">
+      <div>
+        <div class="pill-row">
+          <span class="brand-pill">${escHtml(brand)}</span>
+          ${m[2] ? `<span class="code-pill">${escHtml(m[2])}</span>` : ""}
+          ${batCode ? `<span class="code-pill">${escHtml(batCode)}</span>` : ""}
+          ${minScr !== null ? `<span class="sum-pill">Screen from ${fmtRM(minScr)}</span>` : ""}
+          ${minBat !== null ? `<span class="sum-pill">Battery from ${fmtRM(minBat)}</span>` : ""}
+        </div>
+        <h3 class="model-title">${escHtml(m[1])}</h3>
+      </div>
+      <button class="copy-btn" data-mid="${mid}">Copy</button>
+    </div>`;
+
+    if (screens.length) {
+      html += `<div><div class="sec-title">Screen / LCD (${screens.length})</div><div class="row-list">`;
+      for (const i of screens) {
+        const it = DATA.items[i];
+        const sell = getSellPrice(i);
+        const cost = getCostPrice(i);
+        const gLabel = getGradeLabel(i);
+        const wTag = getWarrantyFlag(i) ? `<span class="warr-tag">1Y</span>` : "";
+        const subInfo = [it[8], it[7]].filter(Boolean).join(" • ");
+        html += `<div class="part-row">
+          <div class="part-left">
+            <span class="g-dot ${dotClass(gLabel)}"></span>
+            <div>
+              <span class="part-name">${escHtml(gLabel)}${wTag}</span>
+              ${subInfo ? `<span class="part-sub">${escHtml(subInfo)}</span>` : ""}
+            </div>
+          </div>
+          <div class="part-right">
+            <div class="price-stack">
+              <span class="sell-tag">${fmtRM(sell)}</span>
+              ${cost !== null ? `<span class="cost-sub">Cost ${fmtRM(cost)} • +${fmtRM(sell - cost)}</span>` : ""}
+            </div>
+            <button class="add-btn" data-idx="${i}" title="Add to Quote Cart">+</button>
+          </div>
+        </div>`;
+      }
+      html += `</div></div>`;
+    }
+
+    if (bats.length) {
+      html += `<div><div class="sec-title">Battery (${bats.length})</div><div class="row-list">`;
+      for (const i of bats) {
+        const it = DATA.items[i];
+        const sell = getSellPrice(i);
+        const cost = getCostPrice(i);
+        const gBucket = getGradeBucket(i);
+        const wTag = getWarrantyFlag(i) ? `<span class="warr-tag">1Y</span>` : "";
+        html += `<div class="part-row">
+          <div class="part-left">
+            <span class="g-dot ${dotClass(gBucket)}"></span>
+            <div>
+              <span class="part-name">${escHtml(gBucket)}${wTag}</span>
+              ${it[6] ? `<span class="part-sub">${escHtml(it[6])}</span>` : ""}
+            </div>
+          </div>
+          <div class="part-right">
+            <div class="price-stack">
+              <span class="sell-tag">${fmtRM(sell)}</span>
+              ${cost !== null ? `<span class="cost-sub">Cost ${fmtRM(cost)} • +${fmtRM(sell - cost)}</span>` : ""}
+            </div>
+            <button class="add-btn" data-idx="${i}" title="Add to Quote Cart">+</button>
+          </div>
+        </div>`;
+      }
+      html += `</div></div>`;
+    }
+
+    if (others.length) {
+      const onlyOthers = screens.length === 0 && bats.length === 0;
+      const isOpen = forceOpenOther || onlyOthers || state.openOther.has(mid);
+      html += `<div>`;
+      if (!onlyOthers && !forceOpenOther) {
+        html += `<button class="collapse-btn toggle-other" data-mid="${mid}">
+          <span>Other Parts (${others.length})</span><span>${isOpen ? "&#9652; Hide" : "&#9662; Show"}</span>
+        </button>`;
+      } else {
+        html += `<div class="sec-title">Other Parts (${others.length})</div>`;
+      }
+      if (isOpen) {
+        html += `<div class="row-list" style="margin-top:5px;">`;
+        for (const i of others) {
+          const it = DATA.items[i];
+          const sell = getSellPrice(i);
+          const cost = getCostPrice(i);
+          const gOther = getGradeLabel(i);
+          const extra = [gOther, it[7], it[8]].filter(x => x && x !== "Standard").join(" • ");
+          html += `<div class="part-row">
+            <div class="part-left">
+              <span class="g-dot"></span>
+              <div>
+                <span class="part-name">${escHtml(DATA.subs[it[2]])}</span>
+                ${extra ? `<span class="part-sub">${escHtml(extra)}</span>` : ""}
+              </div>
+            </div>
+            <div class="part-right">
+              <div class="price-stack">
+                <span class="sell-tag">${fmtRM(sell)}</span>
+                ${cost !== null ? `<span class="cost-sub">Cost ${fmtRM(cost)}</span>` : ""}
+              </div>
+              <button class="add-btn" data-idx="${i}" title="Add to Quote Cart">+</button>
+            </div>
+          </div>`;
+        }
+        html += `</div>`;
+      }
+      html += `</div>`;
+    }
+
+    if (compatSet.size > 0) {
+      const arr = Array.from(compatSet);
+      const isOpenC = state.openCompat.has(mid);
+      html += `<div>
+        <button class="collapse-btn toggle-compat" data-mid="${mid}">
+          <span>Compatible with ${arr.length} other models</span><span>${isOpenC ? "&#9652;" : "&#9662;"}</span>
+        </button>`;
+      if (isOpenC) {
+        html += `<div class="badge-list">${arr.map(c => `<span class="compat-badge">${escHtml(c)}</span>`).join("")}</div>`;
+      }
+      html += `</div>`;
+    }
+
+    const card = document.createElement("div");
+    card.className = "model-card";
+    card.innerHTML = html;
+    card.querySelector(".copy-btn").addEventListener("click", () => copyModelQuote(mid));
+    card.querySelectorAll(".add-btn").forEach(btn => {
+      btn.addEventListener("click", () => addToCart(Number(btn.dataset.idx), btn));
+    });
+    const tOth = card.querySelector(".toggle-other");
+    if (tOth) tOth.addEventListener("click", () => {
+      if (state.openOther.has(mid)) state.openOther.delete(mid); else state.openOther.add(mid);
+      render();
+    });
+    const tCmp = card.querySelector(".toggle-compat");
+    if (tCmp) tCmp.addEventListener("click", () => {
+      if (state.openCompat.has(mid)) state.openCompat.delete(mid); else state.openCompat.add(mid);
+      render();
+    });
+    grid.appendChild(card);
+  }
+
+  container.appendChild(grid);
+  document.getElementById("loadMoreWrap").style.display = shown.length < total ? "block" : "none";
+}
+
+function renderGradeTable(container, targetCatName, gradeOrder) {
+  const catIdx = DATA.cats.indexOf(targetCatName);
+  const rowsMap = new Map();
+
+  for (let i = 0; i < DATA.items.length; i++) {
+    const it = DATA.items[i];
+    if (it[1] !== catIdx) continue;
+    if (!itemMatches(i)) continue;
+    const variant = targetCatName === "Screen (OGS)" && it[10] ? "With Frame" : "Standard";
+    const key = it[0] + "|" + variant;
+    if (!rowsMap.has(key)) {
+      rowsMap.set(key, { mid: it[0], variant, itemsByGrade: {}, code: it[6], compat: new Set() });
+    }
+    const r = rowsMap.get(key);
+    const gb = DATA.buckets[it[3]]; // public bucket key (aligned with screenOrder / batteryOrder)
+    if (!r.itemsByGrade[gb]) r.itemsByGrade[gb] = [];
+    r.itemsByGrade[gb].push(i);
+    if (it[6] && !r.code) r.code = it[6];
+    if (it[9]) it[9].split(", ").forEach(c => { if (c) r.compat.add(c); });
+  }
+
+  const allRows = Array.from(rowsMap.values());
+  const activeGrades = gradeOrder.filter(g => allRows.some(r => r.itemsByGrade[g]));
+  const shown = allRows.slice(0, state.limit);
+
+  document.getElementById("statsText").textContent =
+    `${shown.length.toLocaleString()} / ${allRows.length.toLocaleString()} ${targetCatName === "Screen (OGS)" ? "Screen" : "Battery"} rows`;
+
+  if (allRows.length === 0) { renderEmptyState(container); return; }
+
+  const wrap = document.createElement("div");
+  wrap.className = "table-wrap";
+  const midCol = targetCatName === "Screen (OGS)" ? "Variant" : "Battery Code";
+  let th = `<tr><th class="sticky-col-1">Brand</th><th class="sticky-col-2">Phone Model</th><th>Code</th><th>${midCol}</th>`;
+  for (const g of activeGrades) th += `<th>${escHtml(g)}</th>`;
+  th += `<th>Compatible With</th></tr>`;
+
+  let tb = "";
+  for (const r of shown) {
+    const m = DATA.models[r.mid];
+    const brand = DATA.brands[m[0]];
+    const compatArr = Array.from(r.compat);
+    const compatTxt = compatArr.slice(0, 5).join(", ") + (compatArr.length > 5 ? ` (+${compatArr.length - 5})` : "");
+    tb += `<tr>
+      <td class="sticky-col-1">${escHtml(brand)}</td>
+      <td class="sticky-col-2">${escHtml(m[1])}</td>
+      <td>${escHtml(m[2])}</td>
+      <td>${escHtml(targetCatName === "Screen (OGS)" ? r.variant : r.code)}</td>`;
+    for (const g of activeGrades) {
+      const idxs = r.itemsByGrade[g];
+      if (!idxs) {
+        tb += `<td style="color:var(--muted);text-align:center;">-</td>`;
+      } else {
+        const sortedIdx = [...idxs].sort((a, b) => getSellPrice(a) - getSellPrice(b));
+        const seenPrices = new Set();
+        const uniqueIdx = sortedIdx.filter(idx => {
+          const p = getSellPrice(idx);
+          if (seenPrices.has(p)) return false;
+          seenPrices.add(p); return true;
+        });
+        const firstIdx = uniqueIdx[0];
+        const cellHtml = uniqueIdx.map(idx => {
+          const sell = getSellPrice(idx);
+          const cost = getCostPrice(idx);
+          return cost === null ? fmtRM(sell) : `${fmtRM(sell)}<span class="cost-sub">(${fmtRM(cost)})</span>`;
+        }).join(" / ");
+        tb += `<td class="num cell-clickable" data-idx="${firstIdx}" title="Click to add to Quote Cart">${cellHtml}</td>`;
+      }
+    }
+    tb += `<td style="font-size:.74rem;color:var(--muted);min-width:160px;">${escHtml(compatTxt)}</td></tr>`;
+  }
+
+  wrap.innerHTML = `<table><thead>${th}</thead><tbody>${tb}</tbody></table>`;
+  wrap.querySelectorAll("td.cell-clickable").forEach(td => {
+    td.addEventListener("click", () => addToCart(Number(td.dataset.idx)));
+  });
+  container.appendChild(wrap);
+  document.getElementById("loadMoreWrap").style.display = shown.length < allRows.length ? "block" : "none";
+}
+
+function renderFlatTable(container) {
+  const matched = [];
+  for (let i = 0; i < DATA.items.length; i++) {
+    if (itemMatches(i)) matched.push(i);
+  }
+
+  if (state.sortCol === "model") {
+    matched.sort((a, b) => DATA.models[DATA.items[a][0]][1].localeCompare(DATA.models[DATA.items[b][0]][1]) * state.sortDir);
+  } else if (state.sortCol === "price") {
+    matched.sort((a, b) => (getSellPrice(a) - getSellPrice(b)) * state.sortDir);
+  }
+
+  const shown = matched.slice(0, state.limit);
+  document.getElementById("statsText").textContent = `${shown.length.toLocaleString()} / ${matched.length.toLocaleString()} parts`;
+
+  if (matched.length === 0) { renderEmptyState(container); return; }
+
+  const wrap = document.createElement("div");
+  wrap.className = "table-wrap";
+  const showCost = !state.customerMode && Boolean(DATA.shopPrivate);
+  const costHdr = showCost ? `<th class="sortable" data-sort="price">Cost &#8597;</th>` : "";
+  const specHdr = showCost ? "Specs / Warranty" : "Specs";
+  const th = `<tr><th class="sticky-col-1">Brand</th><th class="sticky-col-2 sortable" data-sort="model">Phone Model &#8597;</th><th>Category</th><th>Part Type</th><th>Grade</th>${costHdr}<th class="sortable" data-sort="price">Selling Price &#8597;</th><th>Part Code</th><th>Color</th><th>${specHdr}</th><th>Compatible With</th><th></th></tr>`;
+  let tb = "";
+  for (const idx of shown) {
+    const it = DATA.items[idx];
+    const m = DATA.models[it[0]];
+    const sell = getSellPrice(idx);
+    const cost = getCostPrice(idx);
+    const spec = [getWarrantyFlag(idx) ? "1Y Warranty" : "", it[8]].filter(Boolean).join(", ");
+    const gLabel = getGradeLabel(idx);
+    const costTd = showCost ? `<td class="num-cost">${fmtRM(cost)}</td>` : "";
+    tb += `<tr>
+      <td class="sticky-col-1">${escHtml(DATA.brands[m[0]])}</td>
+      <td class="sticky-col-2">${escHtml(m[1])}</td>
+      <td>${escHtml(DATA.cats[it[1]])}</td>
+      <td>${escHtml(DATA.subs[it[2]])}</td>
+      <td>${escHtml(gLabel)}</td>
+      ${costTd}
+      <td class="num">${fmtRM(sell)}</td>
+      <td>${escHtml(it[6])}</td>
+      <td>${escHtml(it[7])}</td>
+      <td style="font-size:.75rem;">${escHtml(spec)}</td>
+      <td style="font-size:.74rem;color:var(--muted);max-width:220px;">${escHtml(it[9])}</td>
+      <td><button class="add-btn" data-idx="${idx}" title="Add to Quote Cart">+</button></td>
+    </tr>`;
+  }
+  wrap.innerHTML = `<table><thead>${th}</thead><tbody>${tb}</tbody></table>`;
+  wrap.querySelectorAll("th.sortable").forEach(hdr => {
+    hdr.addEventListener("click", () => {
+      const col = hdr.dataset.sort;
+      if (state.sortCol === col) state.sortDir *= -1;
+      else { state.sortCol = col; state.sortDir = 1; }
+      render();
+    });
+  });
+  wrap.querySelectorAll(".add-btn").forEach(btn => {
+    btn.addEventListener("click", () => addToCart(Number(btn.dataset.idx), btn));
+  });
+  container.appendChild(wrap);
+  document.getElementById("loadMoreWrap").style.display = shown.length < matched.length ? "block" : "none";
+}
+
+function render() {
+  updateToolbarState();
+  if (!DATA.loaded) return;
+  const container = document.getElementById("mainContent");
+  container.innerHTML = "";
+  if (state.view === "cards") renderCards(container);
+  else if (state.view === "screen") renderGradeTable(container, "Screen (OGS)", DATA.screenOrder);
+  else if (state.view === "battery") renderGradeTable(container, "Battery", DATA.batteryOrder);
+  else renderFlatTable(container);
+}
+
+function initEventListeners() {
+  if (state.theme === "dark") {
+    document.documentElement.setAttribute("data-theme", "dark");
+    document.getElementById("themeBtn").innerHTML = "&#9728;";
+  }
+
+  const qContainer = document.getElementById("quickTags");
+  ["iPhone 13", "iPhone 14 Pro Max", "Samsung A15", "OPPO A15", "Narzo 50A", "Soft OLED", "BEMAX", "High Capacity"].forEach(q => {
+    const b = document.createElement("button");
+    b.className = "q-tag";
+    b.textContent = q;
+    b.addEventListener("click", () => {
+      const sInput = document.getElementById("searchInput");
+      sInput.value = q;
+      document.getElementById("clearSearch").style.display = "block";
+      document.getElementById("kbdHint").style.display = "none";
+      state.search = q.toLowerCase();
+      state.limit = 60;
+      render();
+    });
+    qContainer.appendChild(b);
+  });
+
+  const sInput = document.getElementById("searchInput");
+  const cBtn = document.getElementById("clearSearch");
+  const kHint = document.getElementById("kbdHint");
+  let timer = null;
+  sInput.addEventListener("input", () => {
+    const hasVal = Boolean(sInput.value);
+    cBtn.style.display = hasVal ? "block" : "none";
+    kHint.style.display = hasVal ? "none" : "block";
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      state.search = sInput.value.trim().toLowerCase();
+      state.limit = 60;
+      render();
+    }, 75);
+  });
+  cBtn.addEventListener("click", () => {
+    sInput.value = ""; cBtn.style.display = "none"; kHint.style.display = "block";
+    state.search = ""; state.limit = 60; render();
+  });
+
+  document.getElementById("brandSelect").addEventListener("change", e => setBrand(e.target.value));
+  document.getElementById("catSelect").addEventListener("change", e => { state.cat = e.target.value; state.limit = 60; render(); });
+  document.getElementById("gradeSelect").addEventListener("change", e => { state.grade = e.target.value; state.limit = 60; render(); });
+  document.getElementById("resetFiltersBtn").addEventListener("click", resetAllFilters);
+
+  const pop = document.getElementById("pricingPopover");
+  document.getElementById("pricingBtn").addEventListener("click", e => { e.stopPropagation(); pop.classList.toggle("open"); });
+  document.addEventListener("click", e => { if (!e.target.closest("#pricingWrap")) pop.classList.remove("open"); });
+  document.getElementById("markupInput").addEventListener("input", e => {
+    const v = parseFloat(e.target.value);
+    if (!isNaN(v) && v >= 0) { state.markup = v; updateModeAndPricingUI(); render(); renderCart(); }
+  });
+  document.getElementById("serviceInput").addEventListener("input", e => {
+    const v = parseFloat(e.target.value);
+    if (!isNaN(v) && v >= 0) { state.service = v; updateModeAndPricingUI(); render(); renderCart(); }
+  });
+  document.getElementById("resetPriceBtn").addEventListener("click", () => {
+    state.markup = 2; state.service = 30; updateModeAndPricingUI(); render(); renderCart();
+  });
+
+  // Shop Admin Firebase Auth Modal
+  const authModal = document.getElementById("authModal");
+  const authEmail = document.getElementById("authEmail");
+  const authPass = document.getElementById("authPass");
+  const authError = document.getElementById("authError");
+  const authSubmitBtn = document.getElementById("authSubmitBtn");
+
+  function openAuthModal() {
+    authError.textContent = "";
+    authModal.classList.add("open");
+    setTimeout(() => authEmail.focus(), 30);
+  }
+  function closeAuthModal() {
+    authModal.classList.remove("open");
+    authPass.value = "";
+    authError.textContent = "";
+  }
+
+  async function handleShopSignIn() {
+    const email = authEmail.value.trim();
+    const pass = authPass.value;
+    if (!email || !pass) {
+      authError.textContent = "Please enter your admin email and password.";
+      return;
+    }
+    authSubmitBtn.disabled = true;
+    authSubmitBtn.textContent = "Signing in...";
+    authError.textContent = "";
+    try {
+      await signInWithEmailAndPassword(auth, email, pass);
+      await loadShopPrivateData();
+      state.customerMode = false;
+      closeAuthModal();
+      updateModeAndPricingUI();
+      render();
+      renderCart();
+      showToast("Shop mode unlocked");
+    } catch (err) {
+      const code = err?.code || "";
+      if (code === "permission-denied" || code === "firestore/permission-denied") {
+        await signOut(auth);
+        await signInAnonymously(auth);
+        authError.textContent = "This account is not authorized in shop_admins.";
+      } else if (code.includes("invalid-credential") || code.includes("wrong-password") || code.includes("user-not-found")) {
+        authError.textContent = "Invalid email or password.";
+      } else {
+        authError.textContent = err?.message || "Failed to sign in.";
+      }
+    } finally {
+      authSubmitBtn.disabled = false;
+      authSubmitBtn.textContent = "Sign In";
+    }
+  }
+
+  document.getElementById("modeShopBtn").addEventListener("click", () => {
+    if (!state.customerMode) return;
+    openAuthModal();
+  });
+  document.getElementById("modeCustBtn").addEventListener("click", async () => {
+    state.customerMode = true;
+    DATA.shopPrivate = null; // Wipe wholesale cost data from memory immediately
+    pop.classList.remove("open");
+    document.getElementById("helplineModal").classList.remove("open");
+    updateModeAndPricingUI();
+    render();
+    renderCart();
+    try {
+      await signOut(auth);
+      await signInAnonymously(auth);
+    } catch {}
+    showToast("Locked to Customer Mode");
+  });
+
+  authSubmitBtn.addEventListener("click", handleShopSignIn);
+  document.getElementById("authCancelBtn").addEventListener("click", closeAuthModal);
+  document.getElementById("authCloseX").addEventListener("click", closeAuthModal);
+  authModal.addEventListener("click", e => { if (e.target.id === "authModal") closeAuthModal(); });
+  authPass.addEventListener("keydown", e => { if (e.key === "Enter") handleShopSignIn(); });
+
+  document.getElementById("viewTabs").addEventListener("click", e => {
+    const btn = e.target.closest(".tab-btn");
+    if (!btn) return;
+    state.view = btn.dataset.view;
+    state.limit = 60;
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.view === state.view));
+    render();
+  });
+  document.getElementById("loadMoreBtn").addEventListener("click", () => { state.limit += 60; render(); });
+
+  document.getElementById("cartFab").addEventListener("click", () => { renderCart(); document.getElementById("cartDrawer").classList.add("open"); });
+  document.getElementById("closeCart").addEventListener("click", () => document.getElementById("cartDrawer").classList.remove("open"));
+  document.getElementById("cartDrawer").addEventListener("click", e => { if (e.target.id === "cartDrawer") e.target.classList.remove("open"); });
+  document.getElementById("discountInput").addEventListener("input", e => { state.discount = Math.max(0, parseFloat(e.target.value) || 0); renderCart(); });
+  document.getElementById("clearCartBtn").addEventListener("click", () => { state.cart = []; renderCart(); });
+  document.getElementById("copyCartBtn").addEventListener("click", copyCartQuote);
+
+  document.getElementById("helplineBtn").addEventListener("click", () => document.getElementById("helplineModal").classList.add("open"));
+  document.getElementById("closeModal").addEventListener("click", () => document.getElementById("helplineModal").classList.remove("open"));
+  document.getElementById("helplineModal").addEventListener("click", e => { if (e.target.id === "helplineModal") e.target.classList.remove("open"); });
+  document.getElementById("themeBtn").addEventListener("click", () => {
+    state.theme = state.theme === "light" ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", state.theme);
+    document.getElementById("themeBtn").innerHTML = state.theme === "dark" ? "&#9728;" : "&#9790;";
+    savePrefs();
+  });
+
+  document.addEventListener("keydown", e => {
+    if ((e.key === "/" && document.activeElement.tagName !== "INPUT") || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k")) {
+      e.preventDefault(); sInput.focus(); sInput.select();
+    } else if (e.key === "Escape") {
+      pop.classList.remove("open");
+      closeAuthModal();
+      document.getElementById("helplineModal").classList.remove("open");
+      document.getElementById("cartDrawer").classList.remove("open");
+      if (document.activeElement === sInput && sInput.value) cBtn.click();
+    }
+  });
+
+  updateModeAndPricingUI();
+}
+
+initEventListeners();
+loadPublicCatalog().catch(err => {
+  console.error(err);
+  document.getElementById("statsText").textContent = "Connection error";
+  document.getElementById("mainContent").innerHTML = `<div class="empty-card">
+    <p style="font-size:1rem;font-weight:800;margin:0 0 8px;color:var(--danger);">Failed to Load Catalog from Firebase</p>
+    <p style="font-size:.84rem;margin:0;">${escHtml(err?.message || String(err))}</p>
+  </div>`;
+});
+</script>
+</body>
+</html>

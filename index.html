@@ -648,11 +648,13 @@
         <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px;">
           <button type="button" class="btn-reset-sm" id="copyAiPromptBtn" style="width:auto;padding:5px 9px;">Copy Prompt for Free ChatGPT / Gemini</button>
           <span id="savedAliasCount" style="font-size:.72rem;color:var(--muted);">Saved custom names: 0</span>
+          <button type="button" class="btn-reset-sm" id="editAliasBtn" style="width:auto;padding:4px 8px;">View / Edit Saved</button>
           <button type="button" class="btn-reset-sm" id="clearAliasBtn" style="width:auto;padding:4px 8px;color:var(--danger);">Clear Saved</button>
         </div>
         <textarea id="aliasJsonInput" class="ai-textarea" placeholder='Paste AI JSON here (e.g. {"Samsung A1000": "Samsung ..."}) OR lines like:
 Samsung A1000 => Samsung Galaxy ...'></textarea>
-        <div style="display:flex;justify-content:flex-end;margin-top:5px;">
+        <div style="display:flex;justify-content:flex-end;gap:6px;margin-top:5px;">
+          <button type="button" class="btn-reset-sm" id="replaceAliasBtn" style="width:auto;padding:5px 10px;">Replace All Saved</button>
           <button type="button" class="btn-primary" id="applyAliasBtn" style="padding:5px 12px;font-size:.75rem;background:#059669;">Apply Renames</button>
         </div>
       </div>
@@ -2042,17 +2044,43 @@ function initEventListeners() {
     }
   });
 
+  document.getElementById("editAliasBtn").addEventListener("click", () => {
+    const saved = loadModelAliases();
+    const entries = Object.entries(saved);
+    if (!entries.length) {
+      showToast("No saved custom names yet");
+      return;
+    }
+    aliasJsonInput.value = entries.map(([k, v]) => `${k} => ${v}`).join("\n");
+    aliasJsonInput.focus();
+    showToast("Loaded saved renames — edit or delete any wrong line, then click Replace All Saved");
+  });
+
+  document.getElementById("replaceAliasBtn").addEventListener("click", () => {
+    try {
+      const parsed = parseRenameInputText(aliasJsonInput.value);
+      saveModelAliases(parsed);
+      aliasJsonInput.value = "";
+      renderUploadPreview();
+      showToast(`Saved updated rename list (${Object.keys(parsed).length} items)`);
+    } catch (err) {
+      uploadError.textContent = "Could not parse renames: " + (err?.message || "Invalid format");
+    }
+  });
+
   document.getElementById("clearAliasBtn").addEventListener("click", () => {
     saveModelAliases({});
     renderUploadPreview();
     showToast("Cleared saved custom names");
   });
 
+  const buildAiCleanPrompt = list =>
+    "Convert these phone repair spare part raw model codes into clean official consumer phone model names. Keep the brand prefix (e.g. 'OPPO R827' -> 'OPPO Find 5 Mini'). IMPORTANT: Skip battery/part codes (like BN52, BL-49NT, BLP...) and skip names that are already real consumer phone names (like Vivo Y200, Huawei Y336). Only include entries where you know the exact official consumer phone model name; omit anything uncertain. Return ONLY a JSON object {\"old\": \"Brand Official Name\"}:\n" + JSON.stringify(list);
+
   document.getElementById("copyAiPromptBtn").addEventListener("click", () => {
     const list = (stagedParsed?.summary?.suspicious_models || []).slice(0, 60).map(x => x.rawName);
     if (!list.length) { showToast("No suspicious names to copy"); return; }
-    const prompt = "Convert these phone repair spare part raw model codes to clean official consumer phone names (return ONLY a JSON object {\"old\": \"Brand Official Name\"}):\n" + JSON.stringify(list, null, 2);
-    navigator.clipboard.writeText(prompt).then(() => showToast("AI prompt copied! Paste into Gemini or ChatGPT"));
+    navigator.clipboard.writeText(buildAiCleanPrompt(list)).then(() => showToast("AI prompt copied! Paste into Gemini or ChatGPT"));
   });
 
   document.getElementById("runGeminiCleanBtn").addEventListener("click", async () => {
@@ -2069,7 +2097,7 @@ function initEventListeners() {
     runBtn.disabled = true;
     runBtn.textContent = "Thinking...";
     uploadError.textContent = "";
-    const prompt = "Convert these phone repair spare part raw model codes into clean official consumer phone model names. Keep the brand prefix (e.g. 'OPPO R827' -> 'OPPO Find 5 Mini', 'Vivo Y100I' -> 'Vivo Y100i'). If unsure, keep the original string. Return ONLY valid JSON mapping each input string to its clean name:\n" + JSON.stringify(list);
+    const prompt = buildAiCleanPrompt(list);
 
     const callModel = async modelId => {
       const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent`;

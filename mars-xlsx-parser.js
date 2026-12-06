@@ -974,8 +974,8 @@ function peelModelExpression(rawText, partCode) {
     /\(\s*FRONT\s*\/\s*FACE\s*UNLOCK\s*\)/gi,
     /\(\s*ONE\s*SET\s*\)/gi,
     /\(\s*FULL\s*SET\s*\)/gi,
-    /\(\s*SHORT\s*CONNECTOR\s*\)/gi,
-    /\(\s*LONG\s*CONNECTOR\s*\)/gi,
+    /\(\s*[A-Z0-9]*\s*SHORT\s*CONNECTOR\s*\)/gi,
+    /\(\s*[A-Z0-9]*\s*LONG\s*CONNECTOR\s*\)/gi,
     /\(\s*外挂电池[^)]*\)/gi,
     /\(\s*OUTSIDE\s*SMALL\s*\)/gi,
     /\(\s*INSIDE\s*BIG\s*FRAME\s*\)/gi,
@@ -1010,12 +1010,12 @@ function peelModelExpression(rawText, partCode) {
 
   if (partCode) {
     for (const pc of partCode.split("/")) {
-      const esc = escapeRegExp(pc).replace(/\\-/g, "[-=]");
-      s = s.replace(new RegExp(`\\(\\s*${esc}\\s*\\)`, "gi"), "");
-      s = s.replace(new RegExp(`\\s*[-–]?\\s*${esc}\\b`, "gi"), "");
+      const esc = escapeRegExp(pc).replace(/-/g, "[-=]");
+      s = s.replace(new RegExp(`\\(\\s*\\/?\\s*${esc}\\s*\\/?\\s*\\)`, "gi"), "");
+      s = s.replace(new RegExp(`\\s*[-–/]*\\s*${esc}\\b`, "gi"), "");
     }
   }
-  s = s.replace(/\(\s*\)/g, "");
+  s = s.replace(/\(\s*\/?\s*\)/g, "").replace(/\(\s*\/?\s*$/g, "").replace(/^[\s/-]+/, "");
   while ((s.match(/\)/g) || []).length > (s.match(/\(/g) || []).length && s.endsWith(")")) {
     s = s.slice(0, -1).trim();
   }
@@ -1045,7 +1045,7 @@ function extractGradeAndMeta(rawText, category, _subCategory, defaultGrade = nul
   const warranty = up.includes("1 YEAR WARRANTY") ? "1 Year Warranty" : "";
 
   const partCodes = [];
-  const codeRe = /(?:^|[-\s(])((?:BLP|BL=|BL-|BM|BN|BP|BS|EB-|HB|C11P|LIS|BLT|HQ-|WT-)[A-Z0-9=_-]+)/g;
+  const codeRe = /(?:^|[-\s(/])((?:BLP[A-Z0-9]|BL[-=]?\d|BM\d|BN\d|BP\d|BS\d|EB-|HB\d|C11P|LIS\d|BLT|HQ-|WT-)[A-Z0-9=_-]*)/g;
   let cm;
   while ((cm = codeRe.exec(up)) !== null) {
     let cand = cm[1].replace(/^[-() ]+|[-() ]+$/g, "").replace(/=/g, "-");
@@ -1523,7 +1523,7 @@ function expandModelsForRow(modelExpr, sectionBrand, samsungDict) {
   const seen = new Set();
 
   for (const tok of tokens) {
-    const tokClean = tok.trim();
+    const tokClean = tok.replace(/^[\s-]+/, "").trim();
     if (!tokClean) continue;
     let tokBrand = detectTokenBrand(tokClean, currentBrandCtx);
 
@@ -1657,6 +1657,9 @@ export function detectSuspiciousModelNames(modelsList, brands) {
   for (const [bIdx, fullModel, code] of modelsList) {
     const b = brands[bIdx] || "";
     const shortName = fullModel.replace(new RegExp(`^${escapeRegExp(b)}\\s+`, "i"), "").trim();
+    // Skip official consumer series that naturally use Letter + 2-3 digits (Vivo Y200/Y300/X200i, Huawei Y336/Y541)
+    if (b === "Vivo" && /^(?:Y\d{2,3}[A-Z]?|X[12389]\d{1,2}[A-Z]?|V\d{1,2}[A-Z]?)$/i.test(shortName)) continue;
+    if (b === "Huawei" && /^Y\d{3}$/i.test(shortName)) continue;
     const isCodeLike = CODE_RE.test(shortName);
     const hasNoise = /[^\x20-\x7E]|[=]|\b\d{4}mah\b/i.test(fullModel);
     if ((isCodeLike || hasNoise) && !seen.has(fullModel)) {

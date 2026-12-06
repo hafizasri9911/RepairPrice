@@ -641,7 +641,7 @@
       <div id="aiCleanerPanel" class="hidden" style="margin-top:8px;">
         <div id="aiCodeList" class="ai-code-list"></div>
         <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px;">
-          <input id="geminiKeyInput" class="auth-input" type="password" placeholder="Optional Free Gemini / Vertex AI key (AIza... or AQ....)" style="flex:1;min-width:170px;padding:6px 8px;font-size:.76rem;">
+          <input id="geminiKeyInput" class="auth-input" type="password" placeholder="Optional Free Gemini API key (Google AI Studio)" style="flex:1;min-width:170px;padding:6px 8px;font-size:.76rem;">
           <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="font-size:.73rem;font-weight:700;color:var(--accent);white-space:nowrap;">Get Free Key</a>
           <button type="button" class="btn-primary" id="runGeminiCleanBtn" style="padding:6px 10px;font-size:.74rem;">&#10024; Auto-Clean with Free Gemini AI</button>
         </div>
@@ -2071,14 +2071,14 @@ function initEventListeners() {
     uploadError.textContent = "";
     const prompt = "Convert these phone repair spare part raw model codes into clean official consumer phone model names. Keep the brand prefix (e.g. 'OPPO R827' -> 'OPPO Find 5 Mini', 'Vivo Y100I' -> 'Vivo Y100i'). If unsure, keep the original string. Return ONLY valid JSON mapping each input string to its clean name:\n" + JSON.stringify(list);
 
-    const isVertexKey = apiKey.startsWith("AQ.");
     const callModel = async modelId => {
-      const endpoint = isVertexKey
-        ? `https://aiplatform.googleapis.com/v1/publishers/google/models/${modelId}:generateContent?key=${encodeURIComponent(apiKey)}`
-        : `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent`;
       const resp = await fetch(endpoint, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": apiKey
+        },
         body: JSON.stringify({
           contents: [{ role: "user", parts: [{ text: prompt }] }],
           generationConfig: { responseMimeType: "application/json", temperature: 0.1 }
@@ -2096,9 +2096,18 @@ function initEventListeners() {
     };
 
     try {
-      let data;
-      try { data = await callModel("gemini-2.5-flash-lite"); }
-      catch { data = await callModel("gemini-2.5-flash"); }
+      const modelCandidates = ["gemini-3.5-flash-lite", "gemini-4-hydrogen", "gemini-3.1-flash-lite"];
+      let data = null;
+      let lastErr = null;
+      for (const mId of modelCandidates) {
+        try {
+          data = await callModel(mId);
+          break;
+        } catch (e) {
+          lastErr = e;
+        }
+      }
+      if (!data) throw lastErr || new Error("All Gemini models failed.");
       const rawReply = data?.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
       const mapped = parseRenameInputText(rawReply);
       const count = Object.keys(mapped).length;

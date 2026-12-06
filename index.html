@@ -394,6 +394,17 @@
   }
   .upload-summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; margin-top: 6px; }
   .upload-progress { margin-top: 10px; font-size: .8rem; font-weight: 700; color: var(--accent); min-height: 18px; }
+  .orig-price { text-decoration: line-through; color: var(--muted); font-size: .72rem; font-weight: 600; margin-right: 4px; }
+  .promo-badge { background: var(--green-soft); color: var(--green); font-size: .64rem; font-weight: 800; padding: 1px 5px; border-radius: 999px; margin-left: 4px; }
+  .seg-sm { display: inline-flex; background: var(--surface-2); border: 1px solid var(--border); border-radius: 7px; padding: 2px; gap: 2px; }
+  .seg-btn { border: none; background: transparent; color: var(--muted); font-size: .72rem; font-weight: 700; padding: 3px 8px; border-radius: 5px; cursor: pointer; }
+  .seg-btn.active { background: var(--navy); color: #fff; }
+  .preset-row { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0 6px; }
+  .preset-btn { border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-size: .7rem; font-weight: 700; padding: 3px 7px; border-radius: 999px; cursor: pointer; }
+  .preset-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .ai-cleaner-box { margin-top: 10px; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; background: var(--surface-2); font-size: .78rem; }
+  .ai-code-list { max-height: 84px; overflow: auto; font-family: monospace; font-size: .72rem; background: var(--surface); border: 1px solid var(--border); border-radius: 7px; padding: 6px 8px; margin: 6px 0; color: var(--text); }
+  .ai-textarea { width: 100%; min-height: 70px; margin-top: 6px; padding: 7px 9px; border-radius: 7px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-family: monospace; font-size: .74rem; resize: vertical; }
 
   .toast {
     position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
@@ -432,9 +443,30 @@
             <span>Service Fee (RM)</span>
             <input id="serviceInput" class="p-input" type="number" step="5" min="0" value="30">
           </div>
+          <div class="pop-row" style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);">
+            <span>Storewide Promo</span>
+            <div class="seg-sm" id="promoTypeSeg">
+              <button type="button" class="seg-btn active" data-ptype="none">Off</button>
+              <button type="button" class="seg-btn" data-ptype="rm">RM</button>
+              <button type="button" class="seg-btn" data-ptype="pct">%</button>
+            </div>
+          </div>
+          <div class="pop-row hidden" id="promoValRow">
+            <span id="promoValLbl">Discount (RM)</span>
+            <input id="promoDiscountInput" class="p-input" type="number" step="5" min="0" value="0">
+          </div>
+          <div class="preset-row" id="promoPresetRow">
+            <button type="button" class="preset-btn" data-ptype="none" data-pval="0">Off</button>
+            <button type="button" class="preset-btn" data-ptype="pct" data-pval="5">5%</button>
+            <button type="button" class="preset-btn" data-ptype="pct" data-pval="10">10%</button>
+            <button type="button" class="preset-btn" data-ptype="pct" data-pval="15">15%</button>
+            <button type="button" class="preset-btn" data-ptype="rm" data-pval="10">RM10</button>
+            <button type="button" class="preset-btn" data-ptype="rm" data-pval="20">RM20</button>
+            <button type="button" class="preset-btn" data-ptype="rm" data-pval="50">RM50</button>
+          </div>
           <div class="pop-preview" id="formulaPreview">Cost × 2 + RM 30</div>
           <button class="btn-reset-sm" id="resetPriceBtn">Reset Default (×2 + RM30)</button>
-          <button class="btn-save-live" id="saveFormulaLiveBtn">Save Formula to Live Site</button>
+          <button class="btn-save-live" id="saveFormulaLiveBtn">Save Formula &amp; Promo to Live Site</button>
         </div>
       </div>
 
@@ -500,8 +532,26 @@
     <div class="drawer-list" id="cartList"></div>
     <div class="cart-summary">
       <div class="sum-row">
-        <span style="font-weight:600;">Discount (RM):</span>
-        <input id="discountInput" class="p-input" type="number" min="0" step="5" value="0" style="width:90px;">
+        <span style="font-weight:600;">Discount:</span>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <div class="seg-sm">
+            <button type="button" class="seg-btn active" id="cartDiscRmBtn">RM</button>
+            <button type="button" class="seg-btn" id="cartDiscPctBtn">%</button>
+          </div>
+          <input id="discountInput" class="p-input" type="number" min="0" step="5" value="0" style="width:76px;">
+        </div>
+      </div>
+      <div class="preset-row" id="cartDiscPresets">
+        <button type="button" class="preset-btn" data-dtype="rm" data-dval="0">Off</button>
+        <button type="button" class="preset-btn" data-dtype="pct" data-dval="5">5%</button>
+        <button type="button" class="preset-btn" data-dtype="pct" data-dval="10">10%</button>
+        <button type="button" class="preset-btn" data-dtype="pct" data-dval="15">15%</button>
+        <button type="button" class="preset-btn" data-dtype="rm" data-dval="10">RM 10</button>
+        <button type="button" class="preset-btn" data-dtype="rm" data-dval="20">RM 20</button>
+        <button type="button" class="preset-btn" data-dtype="rm" data-dval="50">RM 50</button>
+      </div>
+      <div class="sum-row hidden" id="cartDiscPreviewRow" style="font-size:.78rem;color:var(--green);font-weight:700;">
+        <span>Discount Applied:</span><span id="cartDiscPreview">-RM 0</span>
       </div>
       <div class="sum-row sum-total"><span>Customer Total:</span><span id="cartTotalSell">RM 0</span></div>
       <div class="sum-row cost-only hidden" style="color:var(--muted);font-size:.81rem;"><span>Total Cost:</span><span id="cartTotalCost">RM 0</span></div>
@@ -570,7 +620,43 @@
       </label>
     </div>
 
+    <div class="pop-row" style="margin-top:10px;margin-bottom:4px;">
+      <span>Storewide Promo (Optional)</span>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <div class="seg-sm" id="uploadPromoSeg">
+          <button type="button" class="seg-btn active" data-uptype="none">Off</button>
+          <button type="button" class="seg-btn" data-uptype="rm">RM</button>
+          <button type="button" class="seg-btn" data-uptype="pct">%</button>
+        </div>
+        <input id="uploadPromoVal" class="p-input" type="number" min="0" step="5" value="0" style="width:74px;">
+      </div>
+    </div>
+
     <div id="uploadPreviewBox" class="upload-summary hidden"></div>
+    <div id="aiCleanerBox" class="ai-cleaner-box hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span id="aiCleanerStatus" style="font-weight:700;">&#10024; Smart Model Name Cleaner (Free)</span>
+        <button type="button" class="btn-reset-sm" id="toggleAiPanelBtn" style="width:auto;padding:3px 9px;">Clean Names</button>
+      </div>
+      <div id="aiCleanerPanel" class="hidden" style="margin-top:8px;">
+        <div id="aiCodeList" class="ai-code-list"></div>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px;">
+          <input id="geminiKeyInput" class="auth-input" type="password" placeholder="Optional Free Gemini API key (Google AI Studio)" style="flex:1;min-width:170px;padding:6px 8px;font-size:.76rem;">
+          <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="font-size:.73rem;font-weight:700;color:var(--accent);white-space:nowrap;">Get Free Key</a>
+          <button type="button" class="btn-primary" id="runGeminiCleanBtn" style="padding:6px 10px;font-size:.74rem;">&#10024; Auto-Clean with Free Gemini AI</button>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px;">
+          <button type="button" class="btn-reset-sm" id="copyAiPromptBtn" style="width:auto;padding:5px 9px;">Copy Prompt for Free ChatGPT / Gemini</button>
+          <span id="savedAliasCount" style="font-size:.72rem;color:var(--muted);">Saved custom names: 0</span>
+          <button type="button" class="btn-reset-sm" id="clearAliasBtn" style="width:auto;padding:4px 8px;color:var(--danger);">Clear Saved</button>
+        </div>
+        <textarea id="aliasJsonInput" class="ai-textarea" placeholder='Paste AI JSON here (e.g. {"Samsung A1000": "Samsung ..."}) OR lines like:
+Samsung A1000 => Samsung Galaxy ...'></textarea>
+        <div style="display:flex;justify-content:flex-end;margin-top:5px;">
+          <button type="button" class="btn-primary" id="applyAliasBtn" style="padding:5px 12px;font-size:.75rem;background:#059669;">Apply Renames</button>
+        </div>
+      </div>
+    </div>
     <div id="uploadProgress" class="upload-progress"></div>
     <div id="uploadError" class="auth-err"></div>
 
@@ -685,11 +771,14 @@ const state = {
   theme: savedPrefs.theme || "light",
   markup: 2,
   service: 30,
+  promoType: "none",
+  promoValue: 0,
   customerMode: true, // Always starts in safe Customer Mode on load
   sortCol: "default",
   sortDir: 1,
   cart: [],
-  discount: 0,
+  cartDiscountType: "rm",
+  cartDiscountValue: 0,
   openOther: new Set(),
   openCompat: new Set()
 };
@@ -717,13 +806,47 @@ function stripWarranty(str) {
     .trim();
 }
 
+function applyDiscount(basePrice, type = "none", val = 0) {
+  const base = Math.round(Number(basePrice) * 100) / 100;
+  const v = Number(val) || 0;
+  if (type === "pct" && v > 0) {
+    const pct = Math.min(95, Math.max(0, v));
+    return Math.max(0, Math.round(base * (1 - pct / 100)));
+  }
+  if (type === "rm" && v > 0) {
+    return Math.max(0, Math.round(Math.max(0, base - Math.max(0, v)) * 100) / 100);
+  }
+  return base;
+}
+
 function getSellPrice(idx) {
   const it = DATA.items[idx];
   if (!state.customerMode && DATA.shopPrivate) {
     const cost = DATA.shopPrivate.details[idx][0];
-    return Math.round((cost * state.markup + state.service) * 100) / 100;
+    const base = Math.round((cost * state.markup + state.service) * 100) / 100;
+    return applyDiscount(base, state.promoType, state.promoValue);
   }
   return it[5];
+}
+
+function getOrigSellPrice(idx) {
+  const it = DATA.items[idx];
+  if (!state.customerMode && DATA.shopPrivate) {
+    const cost = DATA.shopPrivate.details[idx][0];
+    const base = Math.round((cost * state.markup + state.service) * 100) / 100;
+    const sell = applyDiscount(base, state.promoType, state.promoValue);
+    return sell < base ? base : null;
+  }
+  return (typeof it[11] === "number" && it[11] > it[5]) ? it[11] : null;
+}
+
+function renderPriceInline(sell, orig, withBadge = true) {
+  if (orig && orig > sell) {
+    const pct = Math.round(((orig - sell) / orig) * 100);
+    const badge = withBadge && pct > 0 ? `<span class="promo-badge">-${pct}%</span>` : "";
+    return `<span class="orig-price">${fmtRM(orig)}</span>${fmtRM(sell)}${badge}`;
+  }
+  return fmtRM(sell);
 }
 
 function getCostPrice(idx) {
@@ -778,11 +901,26 @@ function showToast(msg) {
   setTimeout(() => t.classList.remove("show"), 2000);
 }
 
+function formatPromoShort(type, val) {
+  const v = Number(val) || 0;
+  if (type === "pct" && v > 0) return `-${v}%`;
+  if (type === "rm" && v > 0) return `-RM${v}`;
+  return "";
+}
+
 function updateModeAndPricingUI() {
   document.getElementById("markupInput").value = state.markup;
   document.getElementById("serviceInput").value = state.service;
-  document.getElementById("pricingBtn").innerHTML = `&#9881; ×${state.markup} + RM${state.service}`;
-  document.getElementById("formulaPreview").textContent = `Cost × ${state.markup} + RM ${state.service}`;
+  document.getElementById("promoDiscountInput").value = state.promoValue;
+  document.querySelectorAll("#promoTypeSeg .seg-btn").forEach(b => {
+    b.classList.toggle("active", b.dataset.ptype === state.promoType);
+  });
+  document.getElementById("promoValRow").classList.toggle("hidden", state.promoType === "none");
+  document.getElementById("promoValLbl").textContent = state.promoType === "pct" ? "Discount (%)" : "Discount (RM)";
+
+  const promoShort = formatPromoShort(state.promoType, state.promoValue);
+  document.getElementById("pricingBtn").innerHTML = `&#9881; ×${state.markup} + RM${state.service}${promoShort ? ` • ${promoShort}` : ""}`;
+  document.getElementById("formulaPreview").textContent = `Cost × ${state.markup} + RM ${state.service}${promoShort ? ` (Promo: ${promoShort})` : ""}`;
   document.getElementById("pricingWrap").classList.toggle("hidden", state.customerMode);
   document.getElementById("uploadXlsxBtn").classList.toggle("hidden", state.customerMode);
   document.getElementById("helplineBtn").classList.toggle("hidden", state.customerMode);
@@ -1095,7 +1233,19 @@ function renderCart() {
     const c = getCostPrice(idx);
     if (c !== null) totalCost += c;
   }
-  const finalSell = Math.max(0, totalSell - state.discount);
+  const dv = Math.max(0, Number(state.cartDiscountValue) || 0);
+  const discAmt = state.cartDiscountType === "pct"
+    ? Math.round(totalSell * Math.min(95, dv) / 100)
+    : Math.min(totalSell, dv);
+  const finalSell = Math.max(0, Math.round((totalSell - discAmt) * 100) / 100);
+  const discRow = document.getElementById("cartDiscPreviewRow");
+  if (discAmt > 0) {
+    discRow.classList.remove("hidden");
+    document.getElementById("cartDiscPreview").textContent =
+      `-${fmtRM(discAmt)}${state.cartDiscountType === "pct" ? ` (${dv}%)` : ""}`;
+  } else {
+    discRow.classList.add("hidden");
+  }
   document.getElementById("cartTotalSell").textContent = fmtRM(finalSell);
   document.getElementById("cartTotalCost").textContent = fmtRM(totalCost);
   document.getElementById("cartTotalProfit").textContent = fmtRM(finalSell - totalCost);
@@ -1114,8 +1264,14 @@ function copyCartQuote() {
     const gName = stripWarranty(DATA.labels[it[4]]);
     lines.push(`${n + 1}. *${m[1]}* — ${DATA.subs[it[2]]} (${gName}): *${fmtRM(sell)}*`);
   });
-  if (state.discount > 0) lines.push(`Discount: -${fmtRM(state.discount)}`);
-  const finalSell = Math.max(0, totalSell - state.discount);
+  const dv = Math.max(0, Number(state.cartDiscountValue) || 0);
+  const discAmt = state.cartDiscountType === "pct"
+    ? Math.round(totalSell * Math.min(95, dv) / 100)
+    : Math.min(totalSell, dv);
+  if (discAmt > 0) {
+    lines.push(`Discount${state.cartDiscountType === "pct" ? ` (${dv}%)` : ""}: -${fmtRM(discAmt)}`);
+  }
+  const finalSell = Math.max(0, Math.round((totalSell - discAmt) * 100) / 100);
   lines.push(`\n*Total (Installed): ${fmtRM(finalSell)}*`);
   navigator.clipboard.writeText(lines.join("\n")).then(() => showToast("WhatsApp quote copied!"));
 }
@@ -1245,7 +1401,7 @@ function renderCards(container) {
           </div>
           <div class="part-right">
             <div class="price-stack">
-              <span class="sell-tag">${fmtRM(sell)}</span>
+              <span class="sell-tag">${renderPriceInline(sell, getOrigSellPrice(i))}</span>
               ${cost !== null ? `<span class="cost-sub">Cost ${fmtRM(cost)} • +${fmtRM(sell - cost)}</span>` : ""}
             </div>
             <button class="add-btn" data-idx="${i}" title="Add to Quote Cart">+</button>
@@ -1273,7 +1429,7 @@ function renderCards(container) {
           </div>
           <div class="part-right">
             <div class="price-stack">
-              <span class="sell-tag">${fmtRM(sell)}</span>
+              <span class="sell-tag">${renderPriceInline(sell, getOrigSellPrice(i))}</span>
               ${cost !== null ? `<span class="cost-sub">Cost ${fmtRM(cost)} • +${fmtRM(sell - cost)}</span>` : ""}
             </div>
             <button class="add-btn" data-idx="${i}" title="Add to Quote Cart">+</button>
@@ -1312,7 +1468,7 @@ function renderCards(container) {
             </div>
             <div class="part-right">
               <div class="price-stack">
-                <span class="sell-tag">${fmtRM(sell)}</span>
+                <span class="sell-tag">${renderPriceInline(sell, getOrigSellPrice(i))}</span>
                 ${cost !== null ? `<span class="cost-sub">Cost ${fmtRM(cost)}</span>` : ""}
               </div>
               <button class="add-btn" data-idx="${i}" title="Add to Quote Cart">+</button>
@@ -1424,8 +1580,10 @@ function renderGradeTable(container, targetCatName, gradeOrder) {
         const firstIdx = uniqueIdx[0];
         const cellHtml = uniqueIdx.map(idx => {
           const sell = getSellPrice(idx);
+          const orig = getOrigSellPrice(idx);
           const cost = getCostPrice(idx);
-          return cost === null ? fmtRM(sell) : `${fmtRM(sell)}<span class="cost-sub">(${fmtRM(cost)})</span>`;
+          const pHtml = renderPriceInline(sell, orig, false);
+          return cost === null ? pHtml : `${pHtml}<span class="cost-sub">(${fmtRM(cost)})</span>`;
         }).join(" / ");
         tb += `<td class="num cell-clickable" data-idx="${firstIdx}" title="Click to add to Quote Cart">${cellHtml}</td>`;
       }
@@ -1480,7 +1638,7 @@ function renderFlatTable(container) {
       <td>${escHtml(DATA.subs[it[2]])}</td>
       <td>${escHtml(gLabel)}</td>
       ${costTd}
-      <td class="num">${fmtRM(sell)}</td>
+      <td class="num">${renderPriceInline(sell, getOrigSellPrice(idx))}</td>
       <td>${escHtml(it[6])}</td>
       <td>${escHtml(it[7])}</td>
       <td style="font-size:.75rem;">${escHtml(spec)}</td>
@@ -1575,7 +1733,30 @@ function initEventListeners() {
     if (!isNaN(v) && v >= 0) { state.service = v; updateModeAndPricingUI(); render(); renderCart(); }
   });
   document.getElementById("resetPriceBtn").addEventListener("click", () => {
-    state.markup = 2; state.service = 30; updateModeAndPricingUI(); render(); renderCart();
+    state.markup = 2; state.service = 30; state.promoType = "none"; state.promoValue = 0;
+    updateModeAndPricingUI(); render(); renderCart();
+  });
+
+  document.getElementById("promoTypeSeg").addEventListener("click", e => {
+    const btn = e.target.closest(".seg-btn");
+    if (!btn) return;
+    state.promoType = btn.dataset.ptype;
+    if (state.promoType === "none") state.promoValue = 0;
+    updateModeAndPricingUI(); render(); renderCart();
+  });
+  document.getElementById("promoDiscountInput").addEventListener("input", e => {
+    const v = parseFloat(e.target.value);
+    if (!isNaN(v) && v >= 0) {
+      state.promoValue = v;
+      updateModeAndPricingUI(); render(); renderCart();
+    }
+  });
+  document.getElementById("promoPresetRow").addEventListener("click", e => {
+    const btn = e.target.closest(".preset-btn");
+    if (!btn) return;
+    state.promoType = btn.dataset.ptype;
+    state.promoValue = Number(btn.dataset.pval) || 0;
+    updateModeAndPricingUI(); render(); renderCart();
   });
 
   const saveFormulaBtn = document.getElementById("saveFormulaLiveBtn");
@@ -1588,7 +1769,12 @@ function initEventListeners() {
     saveFormulaBtn.textContent = "Saving to Firestore...";
     try {
       const { rebuildPublicDocsFromFormula } = await getParserModule();
-      const { publicDocs, privateMeta } = rebuildPublicDocsFromFormula(DATA, state.markup, state.service);
+      const { publicDocs, privateMeta } = rebuildPublicDocsFromFormula(
+        DATA,
+        state.markup,
+        state.service,
+        { discountType: state.promoType, discountValue: state.promoValue }
+      );
       const prevMeta = await getDoc(doc(db, "public_catalog", "meta"));
       const oldChunks = prevMeta.exists() ? (prevMeta.data().chunkCount || 0) : (DATA.chunkCount || 0);
       const newChunks = publicDocs.meta.chunkCount;
@@ -1612,29 +1798,51 @@ function initEventListeners() {
 
       for (let i = 0; i < DATA.items.length; i++) {
         const c = DATA.shopPrivate.details[i][0];
-        DATA.items[i][5] = Math.round((c * state.markup + state.service) * 100) / 100;
+        const base = Math.round((c * state.markup + state.service) * 100) / 100;
+        const finalSell = applyDiscount(base, state.promoType, state.promoValue);
+        DATA.items[i][5] = finalSell;
+        if (finalSell < base) DATA.items[i][11] = base;
+        else DATA.items[i].length = 11;
       }
       DATA.chunkCount = newChunks;
       pop.classList.remove("open");
       render();
       renderCart();
-      showToast(`Live customer prices saved (×${state.markup} + RM${state.service})`);
+      const promoMsg = formatPromoShort(state.promoType, state.promoValue);
+      showToast(`Live customer prices saved (×${state.markup} + RM${state.service}${promoMsg ? ` • ${promoMsg}` : ""})`);
     } catch (err) {
       console.error(err);
       showToast("Save failed: " + (err?.message || "Check rules/connection"));
     } finally {
       saveFormulaBtn.disabled = false;
-      saveFormulaBtn.textContent = "Save Formula to Live Site";
+      saveFormulaBtn.textContent = "Save Formula & Promo to Live Site";
     }
   });
 
-  // Shop Admin .xlsx Upload Modal
+  // Shop Admin .xlsx Upload Modal & Free AI Model Name Cleaner
+  const ALIAS_STORAGE_KEY = "mars_model_aliases";
+  const GEMINI_KEY_STORAGE = "mars_gemini_free_key";
+  function loadModelAliases() {
+    try { return JSON.parse(localStorage.getItem(ALIAS_STORAGE_KEY) || "{}"); }
+    catch { return {}; }
+  }
+  function saveModelAliases(obj) {
+    try { localStorage.setItem(ALIAS_STORAGE_KEY, JSON.stringify(obj)); } catch {}
+  }
+
   const uploadModal = document.getElementById("uploadModal");
   const uploadDropzone = document.getElementById("uploadDropzone");
   const xlsxFileInput = document.getElementById("xlsxFileInput");
   const uploadMarkupInput = document.getElementById("uploadMarkupInput");
   const uploadServiceInput = document.getElementById("uploadServiceInput");
+  const uploadPromoVal = document.getElementById("uploadPromoVal");
   const uploadPreviewBox = document.getElementById("uploadPreviewBox");
+  const aiCleanerBox = document.getElementById("aiCleanerBox");
+  const aiCleanerPanel = document.getElementById("aiCleanerPanel");
+  const aiCleanerStatus = document.getElementById("aiCleanerStatus");
+  const aiCodeList = document.getElementById("aiCodeList");
+  const geminiKeyInput = document.getElementById("geminiKeyInput");
+  const aliasJsonInput = document.getElementById("aliasJsonInput");
   const uploadProgress = document.getElementById("uploadProgress");
   const uploadError = document.getElementById("uploadError");
   const publishUploadBtn = document.getElementById("publishUploadBtn");
@@ -1642,22 +1850,45 @@ function initEventListeners() {
   let stagedFileName = "";
   let stagedParsed = null;
   let loadedParseMarsWorkbookRows = null;
+  let uploadPromoType = "none";
+
+  function updateAiCleanerUI(suspicious) {
+    const aliases = loadModelAliases();
+    const aliasCount = Object.keys(aliases).length;
+    document.getElementById("savedAliasCount").textContent = `Saved custom names: ${aliasCount}`;
+    aiCleanerBox.classList.remove("hidden");
+    if (!suspicious || !suspicious.length) {
+      aiCleanerStatus.textContent = "✨ Smart Model Name Cleaner: All model names look clean!";
+      aiCodeList.textContent = "No raw hardware codes detected.";
+    } else {
+      const preview = suspicious.slice(0, 4).map(x => x.rawName).join(", ");
+      aiCleanerStatus.textContent = `✨ Found ${suspicious.length} raw model codes (e.g. ${preview})`;
+      aiCodeList.textContent = suspicious.slice(0, 80).map(x => `${x.rawName}${x.code ? ` [${x.code}]` : ""}`).join("\n");
+    }
+  }
 
   function renderUploadPreview() {
     if (!stagedSheetsMap || !loadedParseMarsWorkbookRows) {
       uploadPreviewBox.classList.add("hidden");
+      aiCleanerBox.classList.add("hidden");
       publishUploadBtn.disabled = true;
       return;
     }
     const m = Math.max(0, parseFloat(uploadMarkupInput.value) || 0);
     const s = Math.max(0, parseFloat(uploadServiceInput.value) || 0);
-    stagedParsed = loadedParseMarsWorkbookRows(stagedSheetsMap, stagedFileName, m, s);
+    const pv = Math.max(0, parseFloat(uploadPromoVal.value) || 0);
+    stagedParsed = loadedParseMarsWorkbookRows(stagedSheetsMap, stagedFileName, m, s, {
+      customAliases: loadModelAliases(),
+      discountType: uploadPromoType,
+      discountValue: pv
+    });
     const sum = stagedParsed.summary;
+    const promoShort = formatPromoShort(sum.discount_type, sum.discount_value);
     uploadPreviewBox.innerHTML = `
       <strong>Ready to publish: ${escHtml(stagedFileName)}</strong>
       <div class="upload-summary-grid">
         <div>Date: <strong>${escHtml(sum.effective_date_display)}</strong></div>
-        <div>Formula: <strong>Cost &times; ${sum.markup} + RM ${sum.service_fee}</strong></div>
+        <div>Formula: <strong>Cost &times; ${sum.markup} + RM ${sum.service_fee}${promoShort ? ` (${promoShort})` : ""}</strong></div>
         <div>Raw Rows: <strong>${sum.raw_priced_rows.toLocaleString()}</strong></div>
         <div>Expanded Items: <strong>${sum.expanded_items.toLocaleString()}</strong></div>
         <div>Models / Brands: <strong>${sum.unique_models.toLocaleString()} / ${sum.unique_brands}</strong></div>
@@ -1665,6 +1896,7 @@ function initEventListeners() {
       </div>
     `;
     uploadPreviewBox.classList.remove("hidden");
+    updateAiCleanerUI(sum.suspicious_models || []);
     publishUploadBtn.disabled = false;
   }
 
@@ -1679,9 +1911,17 @@ function initEventListeners() {
     xlsxFileInput.value = "";
     uploadMarkupInput.value = state.markup;
     uploadServiceInput.value = state.service;
+    uploadPromoType = state.promoType || "none";
+    uploadPromoVal.value = state.promoValue || 0;
+    document.querySelectorAll("#uploadPromoSeg .seg-btn").forEach(b => {
+      b.classList.toggle("active", b.dataset.uptype === uploadPromoType);
+    });
+    try { geminiKeyInput.value = localStorage.getItem(GEMINI_KEY_STORAGE) || ""; } catch {}
     document.getElementById("dropzoneTitle").textContent = "Click to choose or drag & drop a .xlsx file";
     document.getElementById("dropzoneSub").textContent = "Runs locally in your browser — nothing leaves until you click Publish.";
     uploadPreviewBox.classList.add("hidden");
+    aiCleanerBox.classList.add("hidden");
+    aiCleanerPanel.classList.add("hidden");
     uploadProgress.textContent = "";
     uploadError.textContent = "";
     publishUploadBtn.disabled = true;
@@ -1750,6 +1990,117 @@ function initEventListeners() {
   uploadServiceInput.addEventListener("input", () => {
     uploadError.textContent = "";
     try { renderUploadPreview(); } catch (e) { uploadError.textContent = e.message; }
+  });
+  document.getElementById("uploadPromoSeg").addEventListener("click", e => {
+    const btn = e.target.closest(".seg-btn");
+    if (!btn) return;
+    uploadPromoType = btn.dataset.uptype;
+    if (uploadPromoType === "none") uploadPromoVal.value = 0;
+    document.querySelectorAll("#uploadPromoSeg .seg-btn").forEach(b => b.classList.toggle("active", b.dataset.uptype === uploadPromoType));
+    try { renderUploadPreview(); } catch (err) { uploadError.textContent = err.message; }
+  });
+  uploadPromoVal.addEventListener("input", () => {
+    if (uploadPromoType === "none" && Number(uploadPromoVal.value) > 0) {
+      uploadPromoType = "rm";
+      document.querySelectorAll("#uploadPromoSeg .seg-btn").forEach(b => b.classList.toggle("active", b.dataset.uptype === "rm"));
+    }
+    try { renderUploadPreview(); } catch (e) { uploadError.textContent = e.message; }
+  });
+
+  document.getElementById("toggleAiPanelBtn").addEventListener("click", () => {
+    aiCleanerPanel.classList.toggle("hidden");
+  });
+
+  function parseRenameInputText(rawText) {
+    const txt = rawText.trim();
+    if (!txt) return {};
+    const jsonMatch = txt.match(/\{[\s\S]*\}/);
+    if (jsonMatch) {
+      const parsed = JSON.parse(jsonMatch[0]);
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) return parsed;
+    }
+    const out = {};
+    for (const line of txt.split(/\r?\n/)) {
+      const m = line.match(/^\s*(.+?)\s*(?:=>|->|=)\s*(.+?)\s*$/);
+      if (m && m[1] && m[2]) out[m[1].trim()] = m[2].trim();
+    }
+    return out;
+  }
+
+  document.getElementById("applyAliasBtn").addEventListener("click", () => {
+    try {
+      const incoming = parseRenameInputText(aliasJsonInput.value);
+      const count = Object.keys(incoming).length;
+      if (!count) { showToast("Paste JSON or 'Old => New' lines first"); return; }
+      const merged = { ...loadModelAliases(), ...incoming };
+      saveModelAliases(merged);
+      aliasJsonInput.value = "";
+      renderUploadPreview();
+      showToast(`Applied ${count} model name fixes`);
+    } catch (err) {
+      uploadError.textContent = "Could not parse renames: " + (err?.message || "Invalid format");
+    }
+  });
+
+  document.getElementById("clearAliasBtn").addEventListener("click", () => {
+    saveModelAliases({});
+    renderUploadPreview();
+    showToast("Cleared saved custom names");
+  });
+
+  document.getElementById("copyAiPromptBtn").addEventListener("click", () => {
+    const list = (stagedParsed?.summary?.suspicious_models || []).slice(0, 60).map(x => x.rawName);
+    if (!list.length) { showToast("No suspicious names to copy"); return; }
+    const prompt = "Convert these phone repair spare part raw model codes to clean official consumer phone names (return ONLY a JSON object {\"old\": \"Brand Official Name\"}):\n" + JSON.stringify(list, null, 2);
+    navigator.clipboard.writeText(prompt).then(() => showToast("AI prompt copied! Paste into Gemini or ChatGPT"));
+  });
+
+  document.getElementById("runGeminiCleanBtn").addEventListener("click", async () => {
+    const apiKey = geminiKeyInput.value.trim();
+    if (!apiKey) {
+      uploadError.textContent = "Enter your Free Gemini API key from aistudio.google.com/apikey (or use Copy Prompt for free ChatGPT/Gemini).";
+      return;
+    }
+    try { localStorage.setItem(GEMINI_KEY_STORAGE, apiKey); } catch {}
+    const list = (stagedParsed?.summary?.suspicious_models || []).slice(0, 60).map(x => x.rawName);
+    if (!list.length) { showToast("All model names already look clean!"); return; }
+
+    const runBtn = document.getElementById("runGeminiCleanBtn");
+    runBtn.disabled = true;
+    runBtn.textContent = "Thinking...";
+    uploadError.textContent = "";
+    const prompt = "Convert these phone repair spare part raw model codes into clean official consumer phone model names. Keep the brand prefix (e.g. 'OPPO R827' -> 'OPPO Find 5 Mini', 'Vivo Y100I' -> 'Vivo Y100i'). If unsure, keep the original string. Return ONLY valid JSON mapping each input string to its clean name:\n" + JSON.stringify(list);
+
+    const callModel = async modelId => {
+      const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { responseMimeType: "application/json", temperature: 0.1 }
+        })
+      });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      return resp.json();
+    };
+
+    try {
+      let data;
+      try { data = await callModel("gemini-2.5-flash-lite"); }
+      catch { data = await callModel("gemini-2.5-flash"); }
+      const rawReply = data?.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
+      const mapped = parseRenameInputText(rawReply);
+      const count = Object.keys(mapped).length;
+      if (!count) throw new Error("AI returned empty mapping.");
+      saveModelAliases({ ...loadModelAliases(), ...mapped });
+      renderUploadPreview();
+      showToast(`AI cleaned ${count} model names!`);
+    } catch (err) {
+      uploadError.textContent = "Gemini API error: " + (err?.message || "Check free API key");
+    } finally {
+      runBtn.disabled = false;
+      runBtn.innerHTML = "&#10024; Auto-Clean with Free Gemini AI";
+    }
   });
 
   publishUploadBtn.addEventListener("click", async () => {
@@ -1909,7 +2260,28 @@ function initEventListeners() {
   document.getElementById("cartFab").addEventListener("click", () => { renderCart(); document.getElementById("cartDrawer").classList.add("open"); });
   document.getElementById("closeCart").addEventListener("click", () => document.getElementById("cartDrawer").classList.remove("open"));
   document.getElementById("cartDrawer").addEventListener("click", e => { if (e.target.id === "cartDrawer") e.target.classList.remove("open"); });
-  document.getElementById("discountInput").addEventListener("input", e => { state.discount = Math.max(0, parseFloat(e.target.value) || 0); renderCart(); });
+  const setCartDiscType = t => {
+    state.cartDiscountType = t;
+    document.getElementById("cartDiscRmBtn").classList.toggle("active", t === "rm");
+    document.getElementById("cartDiscPctBtn").classList.toggle("active", t === "pct");
+    document.getElementById("discountInput").step = t === "pct" ? "1" : "5";
+    renderCart();
+  };
+  document.getElementById("cartDiscRmBtn").addEventListener("click", () => setCartDiscType("rm"));
+  document.getElementById("cartDiscPctBtn").addEventListener("click", () => setCartDiscType("pct"));
+  document.getElementById("discountInput").addEventListener("input", e => {
+    state.cartDiscountValue = Math.max(0, parseFloat(e.target.value) || 0);
+    renderCart();
+  });
+  document.getElementById("cartDiscPresets").addEventListener("click", e => {
+    const btn = e.target.closest(".preset-btn");
+    if (!btn) return;
+    const dtype = btn.dataset.dtype;
+    const dval = Number(btn.dataset.dval) || 0;
+    state.cartDiscountValue = dval;
+    document.getElementById("discountInput").value = dval;
+    setCartDiscType(dtype);
+  });
   document.getElementById("clearCartBtn").addEventListener("click", () => { state.cart = []; renderCart(); });
   document.getElementById("copyCartBtn").addEventListener("click", copyCartQuote);
 

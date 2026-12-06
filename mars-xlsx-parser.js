@@ -311,7 +311,121 @@ const BUILTIN_SAMSUNG_CODES = {
   P555: "Galaxy Tab A 9.7 S Pen",
   P585: "Galaxy Tab A 10.1 S Pen",
   P610: "Galaxy Tab S6 Lite",
-  P615: "Galaxy Tab S6 Lite LTE"
+  P615: "Galaxy Tab S6 Lite LTE",
+  A175: "Galaxy A17",
+  C101: "Galaxy S4 Zoom",
+  C7000: "Galaxy C7",
+  E2222: "Ch@t 222",
+  F907N: "Galaxy Fold 5G",
+  G357: "Galaxy Ace 4",
+  G615: "Galaxy J7 Max",
+  G750: "Galaxy Mega 2",
+  G800: "Galaxy S5 Mini",
+  G850: "Galaxy Alpha",
+  G855: "Galaxy A8s",
+  G8870: "Galaxy A8s",
+  I8190: "Galaxy S3 Mini",
+  I9000: "Galaxy S",
+  I9003: "Galaxy SL",
+  I9082: "Galaxy Grand",
+  I9195: "Galaxy S4 Mini",
+  I9200: "Galaxy Mega 6.3",
+  I9305: "Galaxy S3 LTE",
+  J106: "Galaxy J1 Mini Prime",
+  J337: "Galaxy J3 (2018)",
+  J737: "Galaxy J7 (2018)",
+  P200: "Galaxy Tab A 8.0 S Pen (2019)",
+  P350: "Galaxy Tab A 8.0 S Pen",
+  P605: "Galaxy Note 10.1 (2014)",
+  P5220: "Galaxy Tab 3 10.1 LTE",
+  S5570: "Galaxy Mini",
+  S6102: "Galaxy Y Duos",
+  T215: "Galaxy Tab 3 7.0 LTE",
+  T235: "Galaxy Tab 4 7.0 LTE",
+  T321: "Galaxy Tab Pro 8.4 3G",
+  T325: "Galaxy Tab Pro 8.4 LTE",
+  T330: "Galaxy Tab 4 8.0",
+  T335: "Galaxy Tab 4 8.0 LTE",
+  T375: "Galaxy Tab E 8.0",
+  T531: "Galaxy Tab 4 10.1 3G",
+  T810: "Galaxy Tab S2 9.7",
+  T819: "Galaxy Tab S2 9.7 LTE",
+  T819Y: "Galaxy Tab S2 9.7 LTE",
+  T3777: "Galaxy Tab E 8.0"
+};
+
+const BUILTIN_BRAND_CODES = {
+  Sony: {
+    C1505: "Xperia E",
+    C1905: "Xperia M",
+    C2105: "Xperia L",
+    C2305: "Xperia C",
+    C5303: "Xperia SP",
+    C6603: "Xperia Z",
+    C6683: "Xperia Z",
+    C6833: "Xperia Z Ultra",
+    C6903: "Xperia Z1",
+    E2105: "Xperia E4",
+    E2115: "Xperia E4",
+    E2312: "Xperia M4 Aqua",
+    E2313: "Xperia M4 Aqua",
+    E5303: "Xperia C4",
+    E5333: "Xperia C4",
+    E5553: "Xperia C5 Ultra",
+    E5663: "Xperia M5",
+    E5803: "Xperia Z5 Compact",
+    E5823: "Xperia Z5 Compact",
+    E6533: "Xperia Z3+",
+    E6553: "Xperia Z3+",
+    E6653: "Xperia Z5",
+    E6683: "Xperia Z5",
+    E6833: "Xperia Z5 Premium",
+    E6853: "Xperia Z5 Premium",
+    E6883: "Xperia Z5 Premium",
+    F3116: "Xperia XA",
+    F3216: "Xperia XA Ultra",
+    F5121: "Xperia X",
+    F5122: "Xperia X",
+    F8132: "Xperia X Performance",
+    F8331: "Xperia XZ",
+    F8332: "Xperia XZ",
+    G3116: "Xperia XA1",
+    G3212: "Xperia XA1 Ultra",
+    G3226: "Xperia XA1 Ultra",
+    G3312: "Xperia L1",
+    G3416: "Xperia XA1 Plus",
+    G3426: "Xperia XA1 Plus",
+    G8141: "Xperia XZ Premium",
+    G8232: "Xperia XZs",
+    G8341: "Xperia XZ1",
+    LT15: "Xperia Arc",
+    LT18: "Xperia Arc S",
+    LT22: "Xperia P",
+    LT25: "Xperia V"
+  },
+  OPPO: {
+    N5117: "N1 Mini",
+    N5206: "N3",
+    X909: "Find 5",
+    X9006: "Find 7a",
+    X9007: "Find 7a",
+    X9076: "Find 7",
+    X9077: "Find 7"
+  },
+  Huawei: {
+    "KRJ-AL00": "MatePad 10.4",
+    "KRJ-W09": "MatePad 10.4",
+    G620S: "Ascend G620s",
+    G630: "Ascend G630"
+  },
+  Tecno: {
+    LE6J: "Pova Neo"
+  },
+  Lenovo: {
+    "TB-X306X": "Tab M10 HD (2nd Gen)",
+    "TB-7305X": "Tab M7",
+    "TAB-A1-07": "IdeaTab A1000"
+  }
 };
 
 const COLOUR_MAP = {
@@ -763,7 +877,7 @@ function smartTitleTokens(s) {
 }
 
 function normalizeSamsungNameOnly(name) {
-  let n = name.trim().replace(/\s+/g, " ");
+  let n = name.trim().replace(/[’‘]/g, "'").replace(/\s+/g, " ");
   n = n.replace(/\((?:FRAME|B|S|W|YELLOW|BLACK|WHITE|04|SAM|TM|HX)\)/gi, "").trim();
   n = n.replace(/'(1[3-9]|2[0-6])\b/g, (_, yr) => ` 20${yr}`);
   n = n.replace(/\((\d+G(?:\/\d+G)?)\)/gi, " $1");
@@ -806,7 +920,7 @@ function buildSamsungCodeDict(rawRows) {
 }
 
 function peelModelExpression(rawText, partCode) {
-  let s = rawText.trim();
+  let s = rawText.trim().replace(/（/g, "(").replace(/）/g, ")");
   const PAREN_REMOVE = [
     /\(\s*1\s*YEAR\s*WARRANTY\s*\)/gi,
     /\(\s*BEMAX[^)]*\)/gi,
@@ -834,6 +948,10 @@ function peelModelExpression(rawText, partCode) {
     /\(\s*FRAME\s*\)/gi,
     /\(\s*WITH\s*LENS\s*\)/gi,
     /\(\s*OCA\s*\)/gi,
+    /\(\s*OCA\s*\+\s*POLARIZER\s*\)/gi,
+    /\(\s*LENS\s*\+\s*GLASS\s*\)/gi,
+    /\(\s*GLASS\s*\)/gi,
+    /\(\s*FRONT\s*\/\s*FACE\s*UNLOCK\s*\)/gi,
     /\(\s*ONE\s*SET\s*\)/gi,
     /\(\s*FULL\s*SET\s*\)/gi,
     /\(\s*SHORT\s*CONNECTOR\s*\)/gi,
@@ -844,7 +962,28 @@ function peelModelExpression(rawText, partCode) {
     /\(\s*BIG\s*\)/gi,
     /\(\s*SMALL\s*\)/gi,
     /\(\s*ON\s*OFF[^)]*\)/gi,
-    /\(\s*VOLUME\s*\)/gi
+    /\(\s*WITH\s+ON\s*OFF[^)]*\)/gi,
+    /\(\s*WITH\s+VOLUME\s*\)/gi,
+    /\(\s*VOLUME\s*\)/gi,
+    /\(\s*WITH\s+SIM(?:\s*\/\s*MIC)?\s*\)/gi,
+    /\(\s*(?:1|2|TWO)\s*SIM\s*\)/gi,
+    /\(\s*TOUCH\s*\)/gi,
+    /\(\s*BOARD\s*\)/gi,
+    /\(\s*RIBBON\s*\)/gi,
+    /\(\s*FINGER\s*\)/gi,
+    /\(\s*US\s+VERSION\s*\)/gi,
+    /\(\s*CHN\s*\)/gi,
+    /\(\s*GLOBAL\s*\)/gi,
+    /\(\s*5G\s*CHN\s*\)/gi,
+    /\(\s*5G\s*INT\s*\)/gi,
+    /\(\s*IND\s*5G\s*\)/gi,
+    /\(\s*SAM\s*\)/gi,
+    /\(\s*JDF(?:-R0)?\s*\)/gi,
+    /\(\s*0[45]\s*\)/gi,
+    /\(\s*[LRD]\s*\)/gi,
+    /\(\s*P[DJ]\s*\)/gi,
+    /\(\s*4\s*CURVED\s*\)/gi,
+    /\(\s*\d{4}\s*MAH\s*\)/gi
   ];
   for (const pat of PAREN_REMOVE) s = s.replace(pat, "");
   s = s.replace(/[-–]\s*\(\s*[^)]*DIAGNOSE[^)]*\)\s*$/i, "");
@@ -865,8 +1004,10 @@ function peelModelExpression(rawText, partCode) {
     "(?:" +
     "SUPER\\s+ORI|SUPER\\s+FHD|SUPER\\s+OLED|SOFT\\s+OLED(?:\\s+120HZ)?|HARD\\s+OLED|" +
     "INCELL(?:\\s+120HZ)?|C\\s*-?\\s*ORI|OLED|TFT|ORI|AAA|AA|" +
-    "FULL\\s+SET|WITH\\s+LENS|ON\\s*OFF\\s*/\\s*VOLUME|ON\\s*OFF\\s+VOLUME|VOLUME|" +
-    "SENSOR|VIBRATOR|HOME\\s+KEY|BACK\\s+KEY|FINGERPRINT" +
+    "FULL\\s+SET|SPEAKER\\s+FULL\\s+SET|WITH\\s+LENS|ON\\s*OFF\\s*/\\s*VOLUME|ON\\s*OFF\\s+VOLUME|ON\\s*OFF|VOLUME|" +
+    "WIRELESS|FINGER\\s+RIBBON|MULTI\\s+3D|1\\s*S?SIM|2\\s*SIM|" +
+    "SENSOR|VIBRATOR|HOME\\s+KEY|BACK\\s+KEY|FINGERPRINT|TOUCH|MIC|BIG|SMALL|" +
+    "L-PD|L-PJ|R-PD|R-PJ|DL|DR|UL|UR|PD|PJ|L|R|A\\d{4}" +
     ")";
   const tailRe1 = new RegExp(`\\s*[-–]+\\s*${GRADE_TAIL}\\s*$`, "i");
   const tailRe2 = new RegExp(`\\s+--\\s*${GRADE_TAIL}\\s*$`, "i");
@@ -879,7 +1020,7 @@ function peelModelExpression(rawText, partCode) {
 }
 
 function extractGradeAndMeta(rawText, category, _subCategory, defaultGrade = null) {
-  const s = rawText.trim();
+  const s = rawText.trim().replace(/（/g, "(").replace(/）/g, ")");
   const up = s.toUpperCase();
   const warranty = up.includes("1 YEAR WARRANTY") ? "1 Year Warranty" : "";
 
@@ -909,6 +1050,13 @@ function extractGradeAndMeta(rawText, category, _subCategory, defaultGrade = nul
     ["OUTSIDE SMALL", "Outside Small"],
     ["INSIDE BIG FRAME", "Inside Big Frame"],
     ["WITH LENS", "With Lens"],
+    ["OCA+POLARIZER", "OCA + Polarizer"],
+    ["LENS+GLASS", "Lens + Glass"],
+    ["(GLASS)", "Glass"],
+    ["(FRONT/FACE UNLOCK)", "Front / Face Unlock"],
+    ["SPEAKER FULL SET", "Speaker Full Set"],
+    ["FINGER RIBBON", "Fingerprint Ribbon"],
+    ["WITH SIM", "With SIM"],
     ["OCA", "OCA"],
     ["ONE SET", "One Set"],
     ["FULL SET", "Full Set"],
@@ -923,9 +1071,16 @@ function extractGradeAndMeta(rawText, category, _subCategory, defaultGrade = nul
   for (const [kw, label] of specChecks) {
     if (up.includes(kw)) {
       if (label === "High Capacity" && specs.includes("Ultra High Capacity")) continue;
+      if (label === "Glass" && specs.includes("Lens + Glass")) continue;
+      if (label === "OCA" && specs.includes("OCA + Polarizer")) continue;
+      if (label === "Full Set" && specs.includes("Speaker Full Set")) continue;
       if (!specs.includes(label)) specs.push(label);
     }
   }
+  if (/[-–]\s*WIRELESS\b/i.test(up) && !specs.includes("Wireless Charging")) specs.push("Wireless Charging");
+  if (/[-–]\s*ON\s*OFF\b/i.test(up) && !specs.includes("On/Off")) specs.push("On/Off");
+  if (/(?:\(\s*1\s*SIM\s*\)|[-–]\s*1\s*S?SIM\b)/i.test(up) && !specs.includes("1 SIM")) specs.push("1 SIM");
+  if (/(?:\(\s*(?:2|TWO)\s*SIM\s*\)|[-–]\s*2\s*SIM\b)/i.test(up) && !specs.includes("2 SIM")) specs.push("2 SIM");
 
   const isFrame = up.includes("FRAME") && !up.includes("INSIDE BIG FRAME");
   const hasBemax = up.includes("BEMAX");
@@ -1120,7 +1275,7 @@ function detectTokenBrand(token, defaultBrand) {
 }
 
 function normalizeSingleToken(token, tokenBrand, seriesCtx, samsungDict) {
-  const raw = token.trim().replace(/\s+/g, " ");
+  const raw = peelModelExpression(token.trim().replace(/[’‘]/g, "'").replace(/\s+/g, " "), "");
   if (tokenBrand === "Samsung") {
     const cleaned = raw.replace(/^SAMSUNG\s+/i, "").trim();
     const upC = cleaned.toUpperCase();
@@ -1141,6 +1296,7 @@ function normalizeSingleToken(token, tokenBrand, seriesCtx, samsungDict) {
   }
 
   let t = raw
+    .replace(/\b(\d+)'(\d+)\b/g, '$1.$2"')
     .replace(/'(1[3-9]|2[0-6])(?=\s|$|-|\/)/g, (_, yr) => ` 20${yr}`)
     .replace(/'(11|13)\(/g, '$1" (')
     .replace(/\(\s*(4G|5G|3G)\s*\)/gi, " $1")
@@ -1148,6 +1304,28 @@ function normalizeSingleToken(token, tokenBrand, seriesCtx, samsungDict) {
     .replace(/\s+/g, " ")
     .trim();
   const upT = t.toUpperCase();
+
+  // Resolve known hardware model codes for non-Samsung brands (Sony, OPPO, Huawei, Tecno, Lenovo)
+  const brandCodeMap = BUILTIN_BRAND_CODES[tokenBrand];
+  if (brandCodeMap) {
+    const bare = upT.replace(new RegExp(`^${escapeRegExp(tokenBrand.toUpperCase())}\\s+`), "").trim();
+    if (brandCodeMap[bare]) {
+      return [tokenBrand, `${tokenBrand} ${brandCodeMap[bare]}`, bare, tokenBrand];
+    }
+    const codeDashMatch = bare.match(/^([A-Z]{1,4}[-]?\d+[A-Z0-9-]*)\s*[-–]\s*(.+)$/);
+    if (codeDashMatch) {
+      const mCode = codeDashMatch[1].trim();
+      const mRest = codeDashMatch[2].trim();
+      if (brandCodeMap[mCode]) {
+        return [tokenBrand, `${tokenBrand} ${brandCodeMap[mCode]}`, mCode, tokenBrand];
+      }
+      if (tokenBrand === "Sony" && /^[CEFG]\d{4}$/i.test(mCode)) {
+        const cleanRest = smartTitleTokens(mRest);
+        const fullSony = cleanRest.toUpperCase().startsWith("XPERIA") ? cleanRest : `Xperia ${cleanRest}`;
+        return ["Sony", `Sony ${fullSony}`, mCode, "Sony"];
+      }
+    }
+  }
 
   if (tokenBrand === "Apple") {
     if (upT.startsWith("I WATCH") || upT.startsWith("IWATCH") || (upT.includes("GEN ") && seriesCtx.toUpperCase().includes("WATCH"))) {
@@ -1163,7 +1341,7 @@ function normalizeSingleToken(token, tokenBrand, seriesCtx, samsungDict) {
     }
     if (upT.startsWith("IPHONE") || upT.startsWith("IP ")) {
       let rest = t.replace(/^(?:IPHONE|IP)\s*/i, "").trim();
-      rest = rest.replace(/^(\d+)[Gg]$/, "$1");
+      rest = rest.replace(/\b([678])[Gg]\b/g, "$1").replace(/(\d+)(PLUS|PRO|MAX|MINI)\b/gi, "$1 $2");
       return ["Apple", `Apple iPhone ${smartTitleTokens(rest)}`.trim(), "", "iPhone"];
     }
     if (seriesCtx.startsWith("iPad") && /^[0-9A-Z]/.test(upT)) {
@@ -1172,8 +1350,8 @@ function normalizeSingleToken(token, tokenBrand, seriesCtx, samsungDict) {
       }
       return ["Apple", `Apple iPad ${smartTitleTokens(t)}`, "", seriesCtx];
     }
-    let rest = t.replace(/^(\d+)[Gg]$/, "$1");
-    rest = rest.replace(/^(\d+)(PLUS|PRO|MAX|MINI)$/i, "$1 $2");
+    let rest = t.replace(/\b([678])[Gg]\b/g, "$1");
+    rest = rest.replace(/(\d+)(PLUS|PRO|MAX|MINI)\b/gi, "$1 $2");
     return ["Apple", `Apple iPhone ${smartTitleTokens(rest)}`.trim(), "", "iPhone"];
   }
 
@@ -1438,7 +1616,46 @@ function cleanPriceNumber(v) {
   return Number.isInteger(rounded) ? rounded : rounded;
 }
 
-function buildFirestoreDocsFromExpanded(items, info, catCountsMap, markup, serviceFee) {
+export function applyDiscount(basePrice, discountType = "none", discountValue = 0) {
+  const base = cleanPriceNumber(basePrice);
+  const val = Number(discountValue) || 0;
+  if (discountType === "pct" && val > 0) {
+    const pct = Math.min(95, Math.max(0, val));
+    return Math.max(0, Math.round(base * (1 - pct / 100)));
+  }
+  if (discountType === "rm" && val > 0) {
+    const off = Math.max(0, val);
+    return cleanPriceNumber(Math.max(0, base - off));
+  }
+  return base;
+}
+
+export function detectSuspiciousModelNames(modelsList, brands) {
+  const seen = new Set();
+  const out = [];
+  const CODE_RE = /^(?:SM-|CPH|RMX|V\d{4}|PD\d|M\d{4}|2[1-6]\d{2}|TA-|BL-?\d|BN\d|X6\d{2,3}|[A-Z]\d{3,4}[A-Z0-9]?$|[A-Z]{2,4}-\w+)/i;
+  for (const [bIdx, fullModel, code] of modelsList) {
+    const b = brands[bIdx] || "";
+    const shortName = fullModel.replace(new RegExp(`^${escapeRegExp(b)}\\s+`, "i"), "").trim();
+    const isCodeLike = CODE_RE.test(shortName);
+    const hasNoise = /[^\x20-\x7E]|[=]|\b\d{4}mah\b/i.test(fullModel);
+    if ((isCodeLike || hasNoise) && !seen.has(fullModel)) {
+      seen.add(fullModel);
+      out.push({ rawName: fullModel, brand: b, code: code || "" });
+    }
+  }
+  return out;
+}
+
+function buildFirestoreDocsFromExpanded(
+  items,
+  info,
+  catCountsMap,
+  markup,
+  serviceFee,
+  discountType = "none",
+  discountValue = 0
+) {
   const mVal = Number(markup);
   const sVal = Number(serviceFee);
   if (!Number.isFinite(mVal) || mVal < 0 || !Number.isFinite(sVal) || sVal < 0) {
@@ -1494,23 +1711,28 @@ function buildFirestoreDocsFromExpanded(items, info, catCountsMap, markup, servi
   for (const x of sortedItems) {
     const mid = modelsMap.get(`${x.brand}||${x.full_model}`);
     const costP = cleanPriceNumber(x.price);
-    const sellP = cleanPriceNumber(costP * mVal + sVal);
+    const baseSell = cleanPriceNumber(costP * mVal + sVal);
+    const finalSell = applyDiscount(baseSell, discountType, discountValue);
     const pubGb = stripWarranty(x.grade_bucket);
     const pubGl = stripWarranty(x.grade_label);
 
-    pubItems.push([
+    const rowTuple = [
       mid,
       cIdx[x.category],
       sIdx[x.sub_category],
       pubGbIdx[pubGb],
       pubGlIdx[pubGl],
-      sellP,
+      finalSell,
       x.part_code,
       x.colour,
       x.specs,
       x.compatible_with,
       x.is_frame ? 1 : 0
-    ]);
+    ];
+    if (finalSell < baseSell) {
+      rowTuple.push(baseSell);
+    }
+    pubItems.push(rowTuple);
 
     privDetails.push([
       costP,
@@ -1568,7 +1790,8 @@ function buildFirestoreDocsFromExpanded(items, info, catCountsMap, markup, servi
     };
   }
 
-  return { publicDocs, privateDocs, uniqueModels: modelsList.length };
+  const suspiciousModels = detectSuspiciousModelNames(modelsList, brands);
+  return { publicDocs, privateDocs, uniqueModels: modelsList.length, suspiciousModels };
 }
 
 /**
@@ -1577,12 +1800,14 @@ function buildFirestoreDocsFromExpanded(items, info, catCountsMap, markup, servi
  * @param {string} fileName Original workbook file name for fallback effective date
  * @param {number} markup Default markup multiplier
  * @param {number} serviceFee Default service fee (RM)
+ * @param {{ customAliases?: Record<string, string>, discountType?: string, discountValue?: number }} options
  */
 export function parseMarsWorkbookRows(
   sheetsRowsMap,
   fileName = "",
   markup = DEFAULT_MARKUP,
-  serviceFee = DEFAULT_SERVICE_FEE
+  serviceFee = DEFAULT_SERVICE_FEE,
+  options = {}
 ) {
   const ogsRows = getSheet(sheetsRowsMap, "OGS");
   if (!ogsRows || !ogsRows.length) {
@@ -1722,6 +1947,15 @@ export function parseMarsWorkbookRows(
     throw new Error("No priced spare part rows found in this workbook.");
   }
 
+  const rawAliasObj = options?.customAliases || {};
+  const aliasMap = new Map();
+  for (const [k, v] of Object.entries(rawAliasObj)) {
+    const nk = String(k || "").trim().toUpperCase();
+    const nv = String(v || "").trim();
+    if (nk && nv) aliasMap.set(nk, nv);
+  }
+  const resolveAlias = name => aliasMap.get(String(name || "").trim().toUpperCase()) || name;
+
   const samsungDict = buildSamsungCodeDict(rawRows);
   const expandedItems = [];
   const catCounts = {};
@@ -1732,16 +1966,17 @@ export function parseMarsWorkbookRows(
     const models = expandModelsForRow(meta.model_expr, row.section_brand, samsungDict);
     if (!models.length) continue;
 
-    const allNames = models.map(m => m.full_model);
+    const allNames = models.map(m => resolveAlias(m.full_model));
     const colourExpanded = expandColour(row.raw_colour);
 
     for (const m of models) {
-      const others = allNames.filter(n => n !== m.full_model);
+      const resolvedModel = resolveAlias(m.full_model);
+      const others = allNames.filter(n => n !== resolvedModel);
       catCounts[row.category] = (catCounts[row.category] || 0) + 1;
       expandedItems.push({
         raw_id: rawId,
         brand: m.brand,
-        full_model: m.full_model,
+        full_model: resolvedModel,
         model_code: m.model_code,
         category: row.category,
         sub_category: row.sub_category,
@@ -1753,17 +1988,21 @@ export function parseMarsWorkbookRows(
         is_frame: meta.is_frame,
         price: row.price,
         colour: colourExpanded,
-        compatible_with: others.join(", ")
+        compatible_with: Array.from(new Set(others)).join(", ")
       });
     }
   }
 
-  const { publicDocs, privateDocs, uniqueModels } = buildFirestoreDocsFromExpanded(
+  const discountType = options?.discountType || "none";
+  const discountValue = Number(options?.discountValue) || 0;
+  const { publicDocs, privateDocs, uniqueModels, suspiciousModels } = buildFirestoreDocsFromExpanded(
     expandedItems,
     info,
     catCounts,
     markup,
-    serviceFee
+    serviceFee,
+    discountType,
+    discountValue
   );
 
   return {
@@ -1779,7 +2018,10 @@ export function parseMarsWorkbookRows(
       helplines_count: helplines.length,
       chunk_count: publicDocs.meta.chunkCount,
       markup: publicDocs.meta.markup,
-      service_fee: publicDocs.meta.serviceFee
+      service_fee: publicDocs.meta.serviceFee,
+      discount_type: discountType,
+      discount_value: discountValue,
+      suspicious_models: suspiciousModels
     },
     publicDocs,
     privateDocs
@@ -1788,9 +2030,10 @@ export function parseMarsWorkbookRows(
 
 /**
  * Rebuild public_catalog docs & shop_private/meta from already-loaded in-memory
- * catalog data when Admin saves a new default formula (markup * cost + serviceFee).
+ * catalog data when Admin saves a new default formula (markup * cost + serviceFee)
+ * or storewide promo discount.
  */
-export function rebuildPublicDocsFromFormula(dataState, markup, serviceFee) {
+export function rebuildPublicDocsFromFormula(dataState, markup, serviceFee, options = {}) {
   if (!dataState?.loaded || !dataState?.shopPrivate?.details?.length) {
     throw new Error("Shop mode private cost data must be loaded to recalculate selling prices.");
   }
@@ -1799,12 +2042,16 @@ export function rebuildPublicDocsFromFormula(dataState, markup, serviceFee) {
   if (!Number.isFinite(mVal) || mVal < 0 || !Number.isFinite(sVal) || sVal < 0) {
     throw new Error("Invalid markup or service fee.");
   }
+  const discountType = options?.discountType || "none";
+  const discountValue = Number(options?.discountValue) || 0;
 
   const pubItems = dataState.items.map((it, idx) => {
     const cost = dataState.shopPrivate.details[idx][0];
-    const newSell = cleanPriceNumber(cost * mVal + sVal);
-    const copy = it.slice();
-    copy[5] = newSell;
+    const baseSell = cleanPriceNumber(cost * mVal + sVal);
+    const finalSell = applyDiscount(baseSell, discountType, discountValue);
+    const copy = it.slice(0, 11);
+    copy[5] = finalSell;
+    if (finalSell < baseSell) copy[11] = baseSell;
     return copy;
   });
 

@@ -746,6 +746,21 @@ Samsung A1000 => Samsung Galaxy ...'></textarea>
           <button type="button" class="preset-btn" data-pdtype="rm" data-pdval="50">RM 50</button>
         </div>
 
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px;">
+          <label style="display:inline-flex;align-items:center;gap:6px;font-size:.78rem;font-weight:700;cursor:pointer;">
+            <input id="posterShowPromoBanner" type="checkbox" checked> Show Promo Banner
+          </label>
+        </div>
+        <div id="posterPromoNoteWrap">
+          <input id="posterPromoNote" class="auth-input" type="text" placeholder="Optional suffix (e.g. On Selected Models)" style="padding:6px 9px;font-size:.8rem;">
+          <div class="preset-row" id="posterPromoNotePresets" style="margin-top:4px;margin-bottom:2px;">
+            <button type="button" class="preset-btn" data-pnote="On Selected Models">On Selected Models</button>
+            <button type="button" class="preset-btn" data-pnote="On Selected Models • T&C Apply">+ T&amp;C Apply</button>
+            <button type="button" class="preset-btn" data-pnote="Limited Stock Only">Limited Stock</button>
+            <button type="button" class="preset-btn" data-pnote="">Clear</button>
+          </div>
+        </div>
+
         <label class="auth-field" style="margin-top:2px;">Shop Name
           <input id="posterShopName" class="auth-input" type="text" value="PHONE REPAIR SPECIALIST" style="padding:6px 9px;font-size:.82rem;">
         </label>
@@ -757,6 +772,9 @@ Samsung A1000 => Samsung Galaxy ...'></textarea>
         </label>
         <label class="auth-field" style="margin-top:0;">Footer / Contact
           <input id="posterFooter" class="auth-input" type="text" placeholder="WhatsApp: 01X-XXXXXXX • Walk-in Welcome" style="padding:6px 9px;font-size:.82rem;">
+        </label>
+        <label class="auth-field" style="margin-top:0;">Bottom Note / Promo Date
+          <input id="posterSubFooter" class="auth-input" type="text" placeholder="e.g. Prices include installation • Promo until 15 Dec 2026" style="padding:6px 9px;font-size:.82rem;">
         </label>
 
         <div>
@@ -2453,21 +2471,41 @@ function initEventListeners() {
   const posterHeadInput = document.getElementById("posterHeadline");
   const posterTagInput = document.getElementById("posterTagline");
   const posterFootInput = document.getElementById("posterFooter");
+  const posterSubFootInput = document.getElementById("posterSubFooter");
+  const posterShowPromoChk = document.getElementById("posterShowPromoBanner");
+  const posterPromoNoteWrap = document.getElementById("posterPromoNoteWrap");
+  const posterPromoNoteInput = document.getElementById("posterPromoNote");
   const posterDiscValInput = document.getElementById("posterDiscVal");
   const posterItemsListEl = document.getElementById("posterItemsList");
   const posterState = { items: [], format: "feed", theme: "navy", discType: "none", discVal: 0 };
+  let hasSavedSubFooter = false;
 
   try {
     const savedBrand = JSON.parse(localStorage.getItem(POSTER_BRAND_KEY) || "{}");
     if (savedBrand.shopName) posterShopInput.value = savedBrand.shopName;
     if (savedBrand.footer) posterFootInput.value = savedBrand.footer;
+    if (typeof savedBrand.subFooter === "string") {
+      posterSubFootInput.value = savedBrand.subFooter;
+      hasSavedSubFooter = true;
+    }
+    if (typeof savedBrand.showPromoBanner === "boolean") {
+      posterShowPromoChk.checked = savedBrand.showPromoBanner;
+      posterPromoNoteWrap.classList.toggle("hidden", !savedBrand.showPromoBanner);
+    }
+    if (typeof savedBrand.promoNote === "string") {
+      posterPromoNoteInput.value = savedBrand.promoNote;
+    }
   } catch {}
 
   function savePosterBrand() {
+    hasSavedSubFooter = true;
     try {
       localStorage.setItem(POSTER_BRAND_KEY, JSON.stringify({
         shopName: posterShopInput.value.trim(),
-        footer: posterFootInput.value.trim()
+        footer: posterFootInput.value.trim(),
+        subFooter: posterSubFootInput.value.trim(),
+        showPromoBanner: posterShowPromoChk.checked,
+        promoNote: posterPromoNoteInput.value.trim()
       }));
     } catch {}
   }
@@ -2599,18 +2637,23 @@ function initEventListeners() {
       y += 42;
     }
 
-    // Promo banner if discount active
+    // Promo banner if enabled & (discount active or custom promo note set)
     const dType = posterState.discType;
     const dVal = Math.max(0, Number(posterState.discVal) || 0);
-    if (dType !== "none" && dVal > 0) {
-      const promoLabel = dType === "pct" ? `SPECIAL PROMO • ${dVal}% OFF` : `SPECIAL PROMO • SAVE RM ${dVal}`;
-      ctx.font = "900 26px -apple-system, BlinkMacSystemFont, sans-serif";
-      const pw = Math.min(maxW, ctx.measureText(promoLabel).width + 56);
+    const noteText = posterPromoNoteInput.value.trim();
+    const hasDisc = dType !== "none" && dVal > 0;
+    if (posterShowPromoChk.checked && (hasDisc || noteText)) {
+      const basePromo = dType === "pct" && dVal > 0
+        ? `SPECIAL PROMO • ${dVal}% OFF`
+        : (dType === "rm" && dVal > 0 ? `SPECIAL PROMO • SAVE RM ${dVal}` : "SPECIAL PROMO");
+      const promoLabel = noteText ? `${basePromo} • ${noteText.toUpperCase()}` : basePromo;
+      ctx.font = `900 ${promoLabel.length > 36 ? 22 : 24}px -apple-system, BlinkMacSystemFont, sans-serif`;
+      const pw = Math.min(maxW, ctx.measureText(promoLabel).width + 52);
       ctx.fillStyle = th.promo;
       roundRectPath(ctx, (W - pw) / 2, y + 4, pw, 48, 24);
       ctx.fill();
       ctx.fillStyle = th.promoText;
-      ctx.fillText(fitText(ctx, promoLabel, pw - 28), W / 2, y + 29);
+      ctx.fillText(fitText(ctx, promoLabel, pw - 36), W / 2, y + 29);
       y += 72;
     } else {
       y += 14;
@@ -2710,14 +2753,16 @@ function initEventListeners() {
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     const footContact = posterFootInput.value.trim() || "Walk-in & Fast Repair Available • Message Us for Booking";
+    const subFootText = posterSubFootInput.value.trim();
     ctx.font = "800 25px -apple-system, BlinkMacSystemFont, sans-serif";
     ctx.fillStyle = th.text;
-    ctx.fillText(fitText(ctx, footContact, maxW), W / 2, H - footerH + 44);
+    ctx.fillText(fitText(ctx, footContact, maxW), W / 2, subFootText ? (H - footerH + 44) : (H - footerH / 2));
 
-    ctx.font = "600 19px -apple-system, BlinkMacSystemFont, sans-serif";
-    ctx.fillStyle = th.muted;
-    const effDate = DATA.info.effective_date_display || "Latest";
-    ctx.fillText(`Prices include installation • Updated ${effDate}`, W / 2, H - footerH + 88);
+    if (subFootText) {
+      ctx.font = "600 19px -apple-system, BlinkMacSystemFont, sans-serif";
+      ctx.fillStyle = th.muted;
+      ctx.fillText(fitText(ctx, subFootText, maxW), W / 2, H - footerH + 88);
+    }
   }
 
   function syncPosterControlsUI() {
@@ -2732,6 +2777,9 @@ function initEventListeners() {
     posterState.discType = discType || "none";
     posterState.discVal = Number(discVal) || 0;
     posterHeadInput.value = headlineText || "REPAIR PROMO PRICE LIST";
+    if (!posterSubFootInput.value && !hasSavedSubFooter) {
+      posterSubFootInput.value = `Prices include installation • Updated ${DATA.info.effective_date_display || "Latest"}`;
+    }
     syncPosterControlsUI();
     renderPosterChecklist();
     drawPosterCanvas();
@@ -2795,11 +2843,23 @@ function initEventListeners() {
     syncPosterControlsUI();
     drawPosterCanvas();
   });
-  [posterShopInput, posterHeadInput, posterTagInput, posterFootInput].forEach(inp => {
+  [posterShopInput, posterHeadInput, posterTagInput, posterFootInput, posterSubFootInput, posterPromoNoteInput].forEach(inp => {
     inp.addEventListener("input", () => {
       savePosterBrand();
       drawPosterCanvas();
     });
+  });
+  posterShowPromoChk.addEventListener("change", () => {
+    posterPromoNoteWrap.classList.toggle("hidden", !posterShowPromoChk.checked);
+    savePosterBrand();
+    drawPosterCanvas();
+  });
+  document.getElementById("posterPromoNotePresets").addEventListener("click", e => {
+    const btn = e.target.closest(".preset-btn");
+    if (!btn) return;
+    posterPromoNoteInput.value = btn.dataset.pnote ?? "";
+    savePosterBrand();
+    drawPosterCanvas();
   });
 
   const canvasToPngBlob = () => new Promise(res => posterCanvas.toBlob(res, "image/png"));
